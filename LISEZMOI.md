@@ -2,6 +2,8 @@
 
 Application de **diagnostic assisté** : immatriculation ou VIN → effet client → codes défauts → contrôles guidés avec saisie obligatoire des mesures, comparaison aux valeurs constructeur, compte rendu, et pannes déjà rencontrées sur le même moteur. Guidage, en mode **Apprenti** (explications, valeur attendue cachée tant que la mesure n'est pas notée) ou **Atelier** (tout affiché directement).
 
+> **Avant toute modification (pour toutes les conversations Claude qui travaillent sur ce guide)** : repartir de la dernière version en ligne sur GitHub (récupérer `data.js`, `app.js`, `index.html`, `sw.js` depuis le dépôt), ne jamais republier une ancienne copie, et augmenter le numéro de cache dans `sw.js` à chaque publication. Les valeurs de véhicules (`VALEURS_DEFAUT`) doivent indiquer leur source (ServiceBox, Dialogys, Autodata, relevé formateur).
+
 ## Contenu
 | Fichier | Rôle |
 |---|---|
