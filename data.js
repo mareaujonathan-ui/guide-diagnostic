@@ -1001,7 +1001,7 @@ window.PARC = [
  {
   "label": "2455 XR 49 – Renault Clio II 1.4 – E7J 780",
   "immat": "2455 XR 49",
-  "vin": "",
+  "vin": "VF1BB0S0F20837307",
   "carb": "E",
   "moteur": "E7J",
   "marque": "Renault",
@@ -1073,7 +1073,7 @@ window.PARC = [
  {
   "label": "EG-983-HQ – Renault Clio IV 0.9 TCe 90 – H4Bt 400",
   "immat": "EG-983-HQ",
-  "vin": "",
+  "vin": "VF15R220A56239978",
   "carb": "E",
   "moteur": "H4Bt",
   "marque": "Renault",
@@ -1922,7 +1922,9 @@ window.VALEURS_DEFAUT = {
     "u_alim_bobine": {"min": 11, "valeur": "Bobine, fil 1226 et masse, moteur lancé : 11 à 14 V. Résistance primaire (fils 113 et 1226) : 0,8 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"}
   },
   "EG-983-HQ – Renault Clio IV 0.9 TCe 90 – H4Bt 400": {
-    "res_injecteur_ess": {"min": 10.5, "max": 13.7, "valeur": "Injecteur, broches 1 et 2, à 20 °C : 10,5 à 13,7 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"}
+    "f_e_allumage": {"valeur": "Méthode Renault (pas de valeur de résistance des bobines dans la doc) : contrôler les connecteurs des bobines 1309, 1310, 1311 ; avec l'outil de diagnostic, RZ003 (autorise 20 s de démarreur) et VP036 (coupe les injecteurs), puis contrôler l'étincelle de chaque ensemble bobine + bougie sur une masse châssis sous démarreur. Pas d'étincelle : essayer une bougie neuve ; toujours rien = remplacer la bobine.", "source": "Dialogys (VIN VF15R220A56239978) – MD ensemble de bobines d'allumage : contrôle fonctionnel global (G000_010_335_O, 108)", "maj": "2026-12-06"},
+    "u_alim_injecteur": {"min": 10, "valeur": "Connecteur de l'injecteur débranché : tension d'alimentation entre 3FB et une masse châssis : 10 V < U < 12 V.", "source": "Dialogys (VIN VF15R220A56239978) – MD injecteurs : valeurs de référence (G000_010_032_O, 102)", "maj": "2026-12-06"},
+    "res_injecteur_ess": {"min": 10.5, "max": 13.7, "valeur": "Connecteur de l'injecteur débranché, température ambiante 20 °C : résistance interne entre 3FB et 3CR (injecteur 1), 3CS (2), 3CT (3) : 10,5 Ω < R < 13,7 Ω. Autodata donne la même valeur.", "source": "Dialogys (VIN VF15R220A56239978) – MD injecteurs : valeurs de référence (G000_010_032_O, 102)", "maj": "2026-12-06"}
   },
   "2455 XR 49 – Renault Clio II 1.4 – E7J 780": {
     "res_injecteur_ess": {"min": 13.5, "max": 15.5, "valeur": "Injecteur, broches 1 et 2 (fils el et ws) : 13,5 à 15,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
