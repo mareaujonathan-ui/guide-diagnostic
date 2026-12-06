@@ -438,7 +438,8 @@ window.dtcLire = function(code, vehicule, extra){
   const base = code.slice(0,5), ftb = code.length>5 ? code.slice(6) : "";
   const r = { code, base, ftb, libelle:"", source:"", type: ftb ? (window.DTC_FTB[ftb]||"type de défaut non répertorié") : "" };
   const perso = (extra||{})[code] || (extra||{})[base];
-  const veh = window.DTC_VEH[vehicule];
+  let veh = window.DTC_VEH[vehicule];
+  if(!veh){ const pv=(window.PARC||[]).find(p=>p.label===vehicule); const m = pv ? pv.moteur : ((vehicule||"").split(" – ").pop()||"").toUpperCase(); veh = (window.DTC_MOTEUR||{})[m]; }
   if(perso){ r.libelle = perso.libelle; r.source = perso.source || "Saisi par un formateur"; }
   else if(veh && veh.codes[code]){ r.libelle = veh.codes[code]; r.source = veh.source; }
   else if(veh && Object.keys(veh.codes).some(k=>k.startsWith(base))){
@@ -488,3 +489,119 @@ window.dtcRoute = function(c){
   if(c[1]==="0"||c[1]==="1"||c[1]==="2") return R("voyant_moteur","m2","Capteur ou actionneur");
   return R("voyant_moteur","m1","Gestion moteur");
 };
+
+/* ---------- Codes constructeur par TYPE MOTEUR (valables pour tous les véhicules de ce moteur) ---------- */
+const SRC_DV6B = "ServiceBox – Aide au diagnostic : problème de démarrage, moteur DV6 (Bosch EDC16C34) (D6AY012LP0) – vérifier au diag que le calculateur est bien un Bosch EDC16C34";
+const L_DV6B = `P0001|Signal régulateur de débit carburant : température connecteur calculateur
+P0003|Signal régulateur de débit carburant : court-circuit à la masse
+P0004|Signal régulateur de débit carburant : court-circuit au plus
+P0016|Signal arbre à cames : incohérence entre le signal régime moteur et le signal arbre à cames
+P0069|Signal pression turbocompresseur : cohérence avec la pression atmosphérique
+P0087|Régulation haute pression carburant : pression rail mesurée trop basse par rapport à la consigne
+P0088|Régulation haute pression carburant : pression rail mesurée trop haute par rapport à la consigne
+P0093|Régulation haute pression carburant : le régulateur de débit carburant s'ouvre moins que la consigne
+P0107|Capteur de pression atmosphérique : court-circuit à la masse
+P0108|Signal pression atmosphérique : court-circuit au plus ou circuit ouvert
+P0192|Signal pression carburant : court-circuit à la masse
+P0193|Signal pression carburant : circuit ouvert ou court-circuit au plus
+P0201|Commande injecteur cylindre 1 : circuit ouvert
+P0202|Commande injecteur cylindre 2 : circuit ouvert
+P0203|Commande injecteur cylindre 3 : circuit ouvert
+P0204|Commande injecteur cylindre 4 : circuit ouvert
+P0215|Commande relais d'alimentation : court-circuit à la masse, court-circuit au plus ou circuit ouvert
+P0262|Commande injecteur cylindre 1 : court-circuit au plus
+P0265|Commande injecteur cylindre 2 : court-circuit au plus
+P0268|Commande injecteur cylindre 3 : court-circuit au plus
+P0271|Commande injecteur cylindre 4 : court-circuit au plus
+P0335|Signal régime moteur : absence de signal ou signal erroné
+P0339|Signal régime moteur : signal erroné
+P0341|Signal arbre à cames : signal erroné ou absent
+P0344|Signal arbre à cames : signal erroné, intermittent
+P0402|Circuit d'air : quantité d'air mesurée plus basse que la consigne
+P0406|Signal de recopie de position de la vanne EGR électrique : tension du signal
+P0409|Signal de recopie de position de la vanne EGR électrique : collage de la vanne
+P050B|Surveillance du démarrage : temps de démarrage trop long
+P0513|Surveillance du démarrage : temps de déverrouillage de l'antidémarrage trop long
+P0562|Signal tension batterie : tension batterie trop faible
+P0563|Signal tension batterie : tension batterie trop forte
+P0615|Démarrage et arrêt moteur pilotés : température excessive du relais de démarreur
+P0616|Démarrage et arrêt moteur pilotés : court-circuit à la masse (relais de démarreur)
+P0617|Démarrage et arrêt moteur pilotés : court-circuit au plus batterie (relais de démarreur)
+P0658|Alimentation commune 5 V n° 1 : tension trop basse
+P0659|Alimentation commune 5 V n° 1 : tension trop haute
+P0686|Commande relais de puissance : court-circuit à la masse
+P0687|Commande relais de puissance : court-circuit au plus
+P1113|Régulation haute pression carburant : pression rail mesurée inférieure à la pression minimale
+P1166|Régulation haute pression carburant : pression rail mesurée supérieure à la pression maximale
+P1197|Commande injecteurs : défaut interne du calculateur
+P1199|Régulation haute pression carburant : stratégie antipanne sèche
+P1349|Circuit relais de préchauffage : court-circuit au plus batterie ou température excessive
+P1350|Circuit relais de préchauffage : commande en court-circuit à la masse ou circuit ouvert
+P1351|Circuit relais de préchauffage : relais alimenté et bougies non alimentées
+P1352|Circuit relais de préchauffage : relais non alimenté et bougies alimentées
+P1366|Commande injecteur cylindre 1 : tension injecteur trop faible
+P1367|Commande injecteur cylindre 2 : tension injecteur trop faible
+P1368|Commande injecteur cylindre 3 : tension injecteur trop faible
+P1369|Commande injecteur cylindre 4 : tension injecteur trop faible
+P1447|Signal capteur de pression différentielle (filtre à particules) : filtre à particules colmaté
+P1526|Information de charge alternateur : défaut alternateur
+P1527|Information de charge alternateur : signal de charge inférieur au seuil minimum
+P1528|Information de charge alternateur : signal de charge supérieur au seuil maximum
+P1586|Alimentation du capteur de pression rail, du débitmètre et de la recopie de vanne EGR : tension trop basse
+P1587|Alimentation du capteur de pression rail, du débitmètre et de la recopie de vanne EGR : tension trop haute
+P1600|Télécodage injecteurs : caractérisation des injecteurs incorrecte
+P1612|Antidémarrage codé : erreur de lecture ou d'écriture du code
+P1613|Télécodage classe injecteurs : non effectué ou incorrect
+P1639|Relais d'alimentation du système d'injection (étage de puissance) : circuit ouvert
+P1640|Relais d'alimentation du système d'injection (étage de puissance) : température excessive
+P2144|Commande de la vanne électrique EGR : court-circuit à la masse
+P2145|Commande de la vanne électrique EGR : court-circuit au plus
+P2146|Banc d'injecteurs 1 : circuit ouvert
+P2148|Banc d'injecteurs 1 : court-circuit à la masse ou entre deux fils
+P2149|Banc d'injecteurs 2 : circuit ouvert
+P2150|Banc d'injecteurs 2 : court-circuit à la masse
+P2151|Banc d'injecteurs 2 : court-circuit entre deux fils
+P2670|Alimentation des capteurs 5 V n° 2 : tension trop basse
+P2671|Alimentation des capteurs 5 V n° 2 : tension trop haute
+P3007|Signal débitmètre : débit d'air trop faible
+9528|BSI : absence de mise en mouvement du démarreur
+F4BA|BSI : défaut antidémarrage
+F527|BSI : antidémarrage codé, transpondeur reconnu par le calculateur moteur
+F9A0|BSI : relais de commande du démarreur
+FC83|Module sous volant : antenne du transpondeur`;
+const SRC_DV6C = "ServiceBox – Aide au diagnostic : problème de démarrage, moteur DV6C (Continental SID 807) (D6AY015NP0) – extrait ; liste complète dans le document";
+const L_DV6C = `P0087|Circuit carburant : pression mesurée dans le rail inférieure à la consigne
+P0088|Circuit carburant : pression mesurée dans le rail supérieure à la consigne
+P0093|Circuit carburant : incohérence de pression carburant avec le régulateur de débit bloqué
+P0190|Circuit carburant : à l'arrêt, la pression du rail diminue trop lentement
+P0191|Mesure de la pression du rail : variation de tension hors tolérance
+P0192|Mesure de la pression du rail : court-circuit à la masse
+P0193|Mesure de la pression du rail : court-circuit au plus
+P0201|Commande de l'injecteur 1 : circuit ouvert
+P0202|Commande de l'injecteur 2 : circuit ouvert
+P0203|Commande de l'injecteur 3 : circuit ouvert
+P0204|Commande de l'injecteur 4 : circuit ouvert
+P0215|Commande du relais principal : mauvais fonctionnement du relais
+P0262|Commande de l'injecteur 1 : court-circuit au plus (faisceau, injecteur)
+P0265|Commande de l'injecteur 2 : court-circuit au plus (faisceau, injecteur)
+P0268|Commande de l'injecteur 3 : court-circuit au plus (faisceau, injecteur)
+P0271|Commande de l'injecteur 4 : court-circuit au plus (faisceau, injecteur)
+P0335|Mesure du régime moteur : perte de signal
+P0336|Mesure du régime moteur : signal absent au démarrage
+P0339|Mesure du régime moteur : augmentation brutale de la mesure
+P0341|Mesure de la position de l'arbre à cames : signal non disponible
+P050B|Surveillance du démarrage : temps de démarrage trop long
+P0513|Surveillance du démarrage : temps de déverrouillage de l'antidémarrage trop long
+P0562|Mesure de la tension batterie : tension du système trop basse
+P0563|Mesure de la tension batterie : tension du système trop haute
+P0658|Alimentation des capteurs 5 V n° 1 : défaut (capteurs de pédale, de pression…)
+P0685|Commande du relais de puissance : circuit ouvert
+P0687|Commande du relais de puissance : court-circuit au plus
+F401|BSI : incohérence de position de clé
+9528|BSI : absence de mise en mouvement du démarreur`;
+window.DTC_MOTEUR = {};
+(function(){
+  const lire = L => { const t={}; L.split("\n").forEach(l=>{ const [c,lib]=l.split("|"); t[c.trim()]=lib.trim(); }); return t; };
+  const b = { source: SRC_DV6B, codes: lire(L_DV6B) }, c = { source: SRC_DV6C, codes: lire(L_DV6C) };
+  window.DTC_MOTEUR["DV6TED4"] = b; window.DTC_MOTEUR["DV6ATED4"] = b; window.DTC_MOTEUR["DV6C"] = c;
+})();

@@ -68,15 +68,22 @@ function vehiculeCourant(){
   const b = brouillon;
   const p = trouverVehicule(b.ident||"");
   if(p) return Object.assign({horsParc:false}, p);
-  if(!b.ident) return null;
+  if(!b.ident && !b.manuel) return null;
   const n = norm(b.ident);
   const estVin = n.length===17;
-  return { horsParc:true, label: `${b.ident.toUpperCase()} – ${b.modele||"véhicule hors parc"}${b.moteur?" – "+b.moteur.toUpperCase():""}`,
-           immat: estVin?"":b.ident.toUpperCase(), vin: estVin?n:"", moteur:(b.moteur||"").toUpperCase(), carb:b.carb||"", marque:"", modele:b.modele||"" };
+  const immat = estVin ? "" : (b.ident||"").toUpperCase().trim();
+  const vin = estVin ? n : norm(b.vin||"");
+  const modele = [b.marque, b.modele].filter(Boolean).join(" ");
+  const moteur = (b.moteur||"").toUpperCase().trim();
+  return { horsParc:true, immat, vin, moteur, carb:b.carb||"", marque:b.marque||"", modele:b.modele||"", annee:b.annee||"",
+    label: `${immat || (vin?"VIN "+vin:"sans immat.")} – ${modele || "véhicule hors parc"}${b.annee?" ("+b.annee+")":""}${moteur?" – "+moteur:""}` };
 }
 function valeurPour(veh, cle){
   const v=(valeurs[veh]||{})[cle]; if(v && v.valeur) return v;
-  return ((window.VALEURS_DEFAUT||{})[veh]||{})[cle];
+  const d=((window.VALEURS_DEFAUT||{})[veh]||{})[cle]; if(d) return d;
+  const pv=parc.find(p=>p.label===veh); const m = pv ? pv.moteur : (diag&&diag.vehicule&&diag.vehicule.label===veh ? diag.vehicule.moteur : "");
+  const vm=((window.VALEURS_MOTEUR||{})[String(m||"").toUpperCase()]||{})[cle];
+  return vm ? Object.assign({moteur:true}, vm) : undefined;
 }
 
 /* ===================== Accueil : nouveau diagnostic ===================== */
@@ -98,6 +105,7 @@ function ecranAccueil(){
       <input id="ident" list="listeParc" value="${esc(b.ident||"")}" placeholder="ex. FJ-254-ZL ou VF3…" autocomplete="off" autocapitalize="characters">
       <datalist id="listeParc">${parc.map(p=>`<option value="${esc(p.label)}">`).join("")}</datalist>
       <div id="vehInfo"></div>
+      <button class="btn sec petit" id="manuel" style="margin-top:10px">Pas de plaque / saisir le véhicule à la main</button>
     </div>
 
     <h2>2. L'effet client</h2>
@@ -126,13 +134,18 @@ function ecranAccueil(){
     b.ident = $("ident").value; LS.set("brouillon",b);
     const p = trouverVehicule(b.ident);
     if(p){
-      $("vehInfo").innerHTML = `<div class="info i-officiel"><b>Véhicule du parc</b>${esc(p.label)}<div class="petitxt">Moteur ${esc(p.moteur)} · ${p.carb==="D"?"diesel":"essence"}${p.vin?" · VIN "+esc(p.vin):""}</div></div>`;
-    } else if(norm(b.ident).length>=4){
-      $("vehInfo").innerHTML = `<div class="info i-indic"><b>Véhicule hors parc</b>Complète ces infos : elles servent à retrouver les pannes déjà vues sur le même moteur.</div>
-        <label class="champ" for="modele">Marque et modèle</label><input id="modele" value="${esc(b.modele||"")}" placeholder="ex. Renault Clio IV">
-        <label class="champ" for="moteur">Code moteur (plaque moteur, carte grise ou doc constructeur)</label><input id="moteur" value="${esc(b.moteur||"")}" placeholder="ex. K9K, EB2ADT, DV6…" autocapitalize="characters">
+      $("vehInfo").innerHTML = `<div class="info i-officiel"><b>${p.ajoute?"Véhicule déjà enregistré":"Véhicule du parc"}</b>${esc(p.label)}<div class="petitxt">Moteur ${esc(p.moteur)} · ${p.carb==="D"?"diesel":"essence"}${p.vin?" · VIN "+esc(p.vin):""}</div></div>`;
+    } else if(norm(b.ident).length>=4 || b.manuel){
+      const estVin = norm(b.ident).length===17;
+      $("vehInfo").innerHTML = `<div class="info i-indic"><b>Véhicule non reconnu : saisie à la main</b>Plaque étrangère, VIN refusé, véhicule client… Remplis ce que tu sais : le véhicule sera enregistré pour tout le monde, et ses pannes seront retrouvées pour le même code moteur.</div>
+        <label class="champ" for="marque">Marque</label><input id="marque" value="${esc(b.marque||"")}" placeholder="ex. Renault, Ford, Vauxhall…">
+        <label class="champ" for="modele">Modèle et version</label><input id="modele" value="${esc(b.modele||"")}" placeholder="ex. Clio IV 1.5 dCi 90">
+        <label class="champ" for="annee">Année</label><input id="annee" inputmode="numeric" value="${esc(b.annee||"")}" placeholder="ex. 2016">
+        ${estVin?"":`<label class="champ" for="vin">VIN (facultatif)</label><input id="vin" value="${esc(b.vin||"")}" placeholder="17 caractères, case E de la carte grise" autocapitalize="characters">`}
+        <label class="champ" for="moteur">Code moteur (important)</label><input id="moteur" value="${esc(b.moteur||"")}" placeholder="ex. K9K, EB2ADT, DV6, M9R…" autocapitalize="characters">
+        <p class="petitxt">Où le trouver : plaque ou gravure sur le bloc moteur, doc constructeur avec le VIN, ou Autodata.</p>
         <label class="champ" for="carb">Carburant</label><select id="carb"><option value="">—</option><option value="E" ${b.carb==="E"?"selected":""}>Essence</option><option value="D" ${b.carb==="D"?"selected":""}>Diesel</option></select>`;
-      ["modele","moteur","carb"].forEach(k=>$(k).onchange=e=>{ b[k]=e.target.value.trim(); LS.set("brouillon",b); majCodes(); });
+      ["marque","modele","annee","vin","moteur","carb"].forEach(k=>{ if($(k)) $(k).onchange=e=>{ b[k]=e.target.value.trim(); LS.set("brouillon",b); majCodes(); }; });
     } else $("vehInfo").innerHTML="";
     majCodes();
   };
@@ -144,7 +157,8 @@ function ecranAccueil(){
       return `<div class="info ${r.libelle?"i-pourquoi":"i-doc"}"><b>${esc(c)}${r.type?" · "+esc(r.type):""}</b>${esc(r.libelle||r.famille.systeme)}
         <div class="petitxt">${esc(r.libelle?r.source:r.famille.nature)}</div></div>`;}).join("");
   };
-  $("ident").oninput = majVeh; $("codes").oninput = majCodes; $("effet").oninput = e=>{ b.effet=e.target.value; LS.set("brouillon",b); };
+  $("ident").oninput = majVeh;
+  $("manuel").onclick = ()=>{ b.manuel = true; LS.set("brouillon",b); majVeh(); }; $("codes").oninput = majCodes; $("effet").oninput = e=>{ b.effet=e.target.value; LS.set("brouillon",b); };
   document.querySelectorAll(".symptome").forEach(x=>x.onclick=()=>{
     b.symptome = b.symptome===x.dataset.a ? "" : x.dataset.a; LS.set("brouillon",b);
     document.querySelectorAll(".symptome").forEach(y=>y.classList.toggle("choisi", y.dataset.a===b.symptome));
@@ -177,8 +191,24 @@ function dejaVu(){
     return s>=3 ? Object.assign({score:s},h) : null;
   }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,6);
 }
+function routeParLibelle(lib){
+  const t=(lib||"").toLowerCase(), R=(a,e,txt)=>({arbre:a,etape:e,txt});
+  if(/préchauffage|bougie(s)? de préchauffage/.test(t)) return R("non_demarrage","g2","Préchauffage");
+  if(/pression (du )?rail|haute pression carburant|régulateur de débit/.test(t)) return R("non_demarrage","g3","Pression de rail / haute pression");
+  if(/régime moteur|vilebrequin|point mort haut/.test(t)) return R("non_demarrage","n3","Signal de régime moteur");
+  if(/arbre à cames/.test(t)) return R("voyant_moteur","m3","Capteur d'arbre à cames");
+  if(/antidémarrage|transpondeur|clé/.test(t)) return R("demarreur","d7","Antidémarrage / clé");
+  if(/démarreur/.test(t)) return R("demarreur","d10","Commande du démarreur");
+  if(/5 ?v/.test(t)) return R("voyant_moteur","m3","Alimentation 5 V des capteurs");
+  if(/relais (principal|de puissance|d'alimentation)/.test(t)) return R("non_demarrage","n2","Alimentation du calculateur moteur");
+  if(/injecteur/.test(t)) return R("voyant_moteur","f_m_actionneur","Injecteurs (actionneurs)");
+  if(/tension batterie|tension du système|alternateur|charge/.test(t)) return R("charge","c1","Charge / tension batterie");
+  if(/can|communication|réseau|muet/.test(t)) return R("multiplexage","x1","Réseau multiplexé");
+  return null;
+}
 function routePour(code){
-  let r = window.dtcRoute(code.slice(0,5)); if(!r) return null;
+  const lu = window.dtcLire(code, diag.vehicule.label, codesPerso[diag.vehicule.label]);
+  let r = (lu.source && !/générique/i.test(lu.source) ? routeParLibelle(lu.libelle) : null) || window.dtcRoute(code.slice(0,5)); if(!r) return null;
   if(diag.vehicule.carb==="D" && r.arbre==="non_demarrage" && ["e1","e2","e3","e4"].includes(r.etape)) r = Object.assign({},r,{etape: r.etape==="e3"?"g1":"g3"});
   if(diag.vehicule.carb==="E" && r.arbre==="non_demarrage" && ["g1","g2","g3","g4"].includes(r.etape)) r = Object.assign({},r,{etape:"e1"});
   return r;
@@ -250,7 +280,7 @@ function evaluer(id, e, texte){
 /* ===================== Étape ===================== */
 function blocValeur(m){
   const vc = valeurPour(diag.vehicule.label, m.cle);
-  const off = vc && vc.valeur ? `<div class="info i-officiel"><b>Valeur constructeur – ce véhicule</b>${esc(vc.valeur)}<div class="petitxt">Source : ${esc(vc.source||"non précisée")}</div></div>` : "";
+  const off = vc && vc.valeur ? `<div class="info i-officiel"><b>Valeur constructeur – ${vc.moteur?"moteur "+esc(diag.vehicule.moteur):"ce véhicule"}</b>${esc(vc.valeur)}<div class="petitxt">Source : ${esc(vc.source||"non précisée")}</div></div>` : "";
   const ind = `<div class="info i-indic"><b>Valeur indicative générale (à confirmer)</b>${esc(m.indicatif)}</div>`;
   return off + (off ? `<details><summary>Voir la valeur indicative générale</summary>${ind}</details>` : ind);
 }
@@ -337,7 +367,7 @@ function ecranFin(f, fid){
       <p>${esc(f.cause)}</p>
       <div class="info i-pourquoi"><b>Contrôle de confirmation</b>${esc(f.confirmer)}</div>
       <div class="info i-officiel"><b>Remise en état</b>${esc(f.reparer)}</div>
-      ${n&&n.valeur?`<div class="info i-officiel"><b>Données constructeur – ce véhicule</b>${esc(n.valeur)}<div class="petitxt">Source : ${esc(n.source||"")}</div></div>`:""}
+      ${n&&n.valeur?`<div class="info i-officiel"><b>Données constructeur – ${n.moteur?"moteur "+esc(v.moteur):"ce véhicule"}</b>${esc(n.valeur)}<div class="petitxt">Source : ${esc(n.source||"")}</div></div>`:""}
     </div>
     <div class="carte">
       <label class="champ" style="margin-top:0">La panne est-elle confirmée ?</label>
@@ -359,6 +389,11 @@ function ecranFin(f, fid){
       conclusion:f.titre, confirme:conf, panneTrouvee:trouvee, commentaire:com,
       parcours:compteRendu(f,conf,trouvee,com), envoye:false };
     historique.unshift(h); LS.set("historique",historique);
+    if(v.horsParc && !parc.find(p=>p.label===v.label)){
+      const nv = {label:v.label, immat:v.immat, vin:v.vin, moteur:v.moteur, carb:v.carb, marque:v.marque, modele:v.modele, ajoute:true};
+      parc.push(nv); LS.set("parc",parc);
+      if(cfg.url){ try{ await apiPost({action:"vehicule", vehicule:nv}); }catch(e){} }
+    }
     $("enreg").disabled=true; $("enreg").textContent="Enregistrement…";
     if(cfg.url){ try{ const r=await apiPost(Object.assign({action:"diag"},h)); if(r&&r.ok){ h.envoye=true; LS.set("historique",historique);} }catch(e){} }
     toast(h.envoye?"Diagnostic enregistré et partagé":"Enregistré sur cet appareil (envoi plus tard)");
