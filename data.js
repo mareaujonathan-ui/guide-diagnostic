@@ -2076,12 +2076,12 @@ window.VALEURS_DEFAUT = {
       },
       "f_g_bp": {
           "valeur": "Dépression du circuit basse pression (manomètre 1604-A ou 4073-T.A), au ralenti ou sous démarreur moins de 15 s : normale entre 100 et 300 mbar (7,5 à 22,5 cmHg) ; moins de 100 mbar = prise d'air ; plus de 300 mbar = restriction (filtre à carburant colmaté…).",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
+          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0, même moteur DV4C 8HR, consulté sur la C3 A51)",
           "maj": "2026-12-06"
       },
       "f_g_injection": {
-          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,6 ± 0,05 bar à 1 500 tr/min ; 0,9 ± 0,05 bar entre 2 500 et 3 500 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti.",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
+          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,2 bar à 2 500 tr/min ; 0,6 bar à 4 000 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti. Pression d'huile moteur chaud (110 °C) : 1,3 bar mini à 1 000 tr/min, 3,5 bar mini à 4 000 tr/min.",
+          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0, même moteur DV4C 8HR, consulté sur la C3 A51)",
           "maj": "2026-12-06"
       }
   },
@@ -2089,7 +2089,7 @@ window.VALEURS_DEFAUT = {
     "u_alim_regul": {
       min: 11,
       "valeur": "Broche B29 du calculateur moteur = + 12 V contact mis (alimentation de la vanne de commande du débit de carburant) ; broche B2 = commande. Sur la boîte à pannes de l'atelier : liaison B29 (borne 29 du connecteur 53 voies marron d'après le relevé formateur).",
-      "source": "Autodata (repris de l'application Pannes atelier, pannes n° 24 et 47 de la C3 II DD-938-KS)",
+      "source": "Autodata (repris de l'application Pannes atelier, pannes n° 24 et 47 de la C3 II DD-938-KS) – brochage absent des méthodes ServiceBox consultées, à vérifier sur le schéma électrique",
       "maj": "2026-12-06"
     },
       "bat_repos": {
@@ -2100,12 +2100,28 @@ window.VALEURS_DEFAUT = {
       },
       "f_g_bp": {
           "valeur": "Dépression du circuit basse pression (manomètre 1604-A ou 4073-T.A), au ralenti ou sous démarreur moins de 15 s : normale entre 100 et 300 mbar (7,5 à 22,5 cmHg) ; moins de 100 mbar = prise d'air ; plus de 300 mbar = restriction (filtre à carburant colmaté…).",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
+          "source": "ServiceBox C3 (A51) DV4C – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0) ; méthode : Contrôle circuit d'alimentation carburant basse pression (B1HD014MP0), manomètre branché entre le filtre et la pompe haute pression",
+          "maj": "2026-12-06"
+      },
+      "depression_bp": {
+          min: 100, max: 300,
+          "valeur": "Manomètre 1604-A (ou 4073-T.A) branché en dérivation en sortie du filtre à carburant, avant la pompe haute pression, circuit amorcé à la pompe manuelle. Au ralenti, ou sous démarreur moins de 15 s si le moteur ne démarre pas : dépression normale entre 100 et 300 mbar (7,5 à 22,5 cmHg). Moins de 100 mbar = prise d'air ; plus de 300 mbar = bouchon (filtre à gazole colmaté).",
+          "source": "ServiceBox C3 (A51) DV4C – Valeurs de contrôle et de réglage DV4C - DV6D - DV6E - DV6U (B1BB017VP0) + méthode B1HD014MP0",
+          "maj": "2026-12-06"
+      },
+      "f_g_hp": {
+          "valeur": "DV4C (8HR) = injection BOSCH. Contrôles préliminaires : batterie, codes défauts, pression de rail en mesures paramètres, au moins 15 litres dans le réservoir, qualité du gazole, circuit basse pression. Injecteurs : débit de retour de fuite (bidons 1613-F, raccords 1613-J / 1613-Q), démarreur 15 s si le moteur ne démarre pas : remplacer celui qui retourne plus que les autres. Pompe HP : capteur d'arbre à cames débranché, fausse rampe 1613-A + afficheur 1613-D, sous démarreur : plus de 300 bar = pompe correcte ; moins de 300 bar = contrôler le régulateur de pression par remplacement (s'il existe en pièce), sinon remplacer la pompe.",
+          "source": "ServiceBox C3 (A51) DV4C – Contrôle : circuit haute pression carburant, système injection Bosch (B1HD2UP0)",
+          "maj": "2026-12-06"
+      },
+      "res_regul": {
+          "valeur": "ServiceBox ne donne pas de valeur de résistance pour le régulateur : la méthode constructeur le contrôle par remplacement par un régulateur neuf, puis nouveau contrôle de la pompe HP (plus de 300 bar = régulateur d'origine défectueux). La mesure de résistance reste un contrôle électrique d'atelier (comparer à la doc Autodata / Bosch).",
+          "source": "ServiceBox C3 (A51) DV4C – Contrôle : circuit haute pression carburant (B1HD2UP0)",
           "maj": "2026-12-06"
       },
       "f_g_injection": {
-          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,6 ± 0,05 bar à 1 500 tr/min ; 0,9 ± 0,05 bar entre 2 500 et 3 500 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti.",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
+          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,2 bar à 2 500 tr/min ; 0,6 bar à 4 000 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti. Pression d'huile moteur chaud (110 °C) : 1,3 bar mini à 1 000 tr/min, 3,5 bar mini à 4 000 tr/min.",
+          "source": "ServiceBox C3 (A51) DV4C – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0)",
           "maj": "2026-12-06"
       },
       "f_a_habitacle": {
