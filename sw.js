@@ -10,7 +10,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;           // Google : toujours en direct
-  e.respondWith(fetch(e.request).then(r => {            // en ligne : version à jour
+  e.respondWith(fetch(e.request, {cache: "no-cache"}).then(r => {            // en ligne : version à jour
     const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); return r;
-  }).catch(() => caches.match(e.request)));             // hors ligne : cache
+  }).catch(() => caches.match(e.request, {ignoreSearch: true})));             // hors ligne : cache
 });
