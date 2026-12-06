@@ -1912,7 +1912,35 @@ window.VALEURS_MOTEUR = {};
 })();
 
 window.VALEURS_DEFAUT = {
+  "DZ-134-EL – Toyota Yaris (II) 1.0 VVT-i – 1KR-FE": {
+    "res_injecteur_ess": {"min": 11.6, "max": 12.4, "valeur": "Résistance de l'injecteur : 11,6 à 12,4 Ω. Commande broche B43 du calculateur : impulsions de 3 ms au ralenti.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"}
+  },
+  "EL-875-ML – Citroën Xsara 1.8 – LFX (XU7JB)": {
+    "res_injecteur_ess": {"valeur": "Injecteur, broches 1 et 2 (fils 1211 et 1321) : 16 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
+    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1211) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
+    "u_alim_bobine": {"min": 11, "valeur": "Bobine, fil 1226 et masse, moteur lancé : 11 à 14 V. Résistance primaire (fils 113 et 1226) : 0,8 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"}
+  },
+  "EG-983-HQ – Renault Clio IV 0.9 TCe 90 – H4Bt 400": {
+    "res_injecteur_ess": {"min": 10.5, "max": 13.7, "valeur": "Injecteur, broches 1 et 2, à 20 °C : 10,5 à 13,7 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"}
+  },
+  "2455 XR 49 – Renault Clio II 1.4 – E7J 780": {
+    "res_injecteur_ess": {"min": 13.5, "max": 15.5, "valeur": "Injecteur, broches 1 et 2 (fils el et ws) : 13,5 à 15,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
+    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil el) et masse, contact mis : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
+    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 2 (fil ge) et masse, contact mis : 11 à 14 V. Résistance primaire entre 1 et 2 : 0,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"}
+  },
+  "AR-915-ZD – Peugeot 308 (I) 1.6 VTi – EP6 (5FW)": {
+    "res_injecteur_ess": {"valeur": "Injecteur, broches 1 et 2 (fils 1150A et 1321) : 12 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 7)", "maj": "2026-12-06"},
+    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1150A) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 7)", "maj": "2026-12-06"},
+    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 3 (fil 1131A) et masse, moteur lancé : 11 à 14 V. Masse : broche 2 (fil M1131) et masse = 0 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"}
+  },
+  "DZ-638-XJ – Citroën C3 (I) 1.4 – KFV (TU3JP)": {
+    "res_injecteur_ess": {"valeur": "Injecteur, broches 1 et 2 (fils 1211 et 1321) : 14,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"},
+    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1211) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"},
+    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 4 (fil 1150) et masse, moteur lancé : 11 à 14 V. Résistance primaire entre 1 et 4 (fils 1151 et 1150) : 3 à 4 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"}
+  },
   "sans immat. – Nissan Qashqai (J12) 1.3 DIG-T mild hybrid 12 V – HR13DDT": {
+    "res_injecteur_ess": {"min": 1.2, "max": 1.5, "valeur": "Injection directe : injecteur, broches 1 et 2, à 20 °C : 1,2 à 1,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"},
+    "chute_masse_bobine": {"valeur": "Bobine : broche 1 (fil rt) et masse, contact mis = 11 à 14 V ; broche 4 (fil sw) et masse = 0 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 11)", "maj": "2026-12-06"},
     "u_alim_bobine": {
       min: 11,
       "valeur": "Fusible F124 20 A (boîtier compartiment moteur 2) : alimente la pompe à carburant et les bobines d'allumage. Contact mis : + 12 V en sortie d'emplacement. Fusible coupé : le moteur ne démarre pas (relevé formateur).",
@@ -1921,6 +1949,7 @@ window.VALEURS_DEFAUT = {
     }
   },
   "EY-894-DP – Renault Mégane IV 1.3 TCe 140 – H5H 450": {
+    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 1 (fil rs) et masse, contact mis : 11 à 14 V. Masse : broche 2 (fil sw) et masse = 0 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"},
     bat_repos: {
       min: 12.55,
       valeur: "Supérieure à 12,55 V (paramètre PR120 « tension batterie 12 V à vide » au diag)",
@@ -1942,6 +1971,9 @@ window.VALEURS_DEFAUT = {
       source: "Dialogys – MD capteur de point mort haut (G000_010_062_O)", maj: "2026-12-06" }
   },
   "6228 ZW 49 – Renault Modus 1.4 16V – K4J 770": {
+    "res_injecteur_ess": {"min": 14, "max": 15, "valeur": "Injecteur, broches 1 et 2 (fils br et ws) : 14 à 15 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 11)", "maj": "2026-12-06"},
+    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil br) et masse, contact mis : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 11)", "maj": "2026-12-06"},
+    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 1 (fil br) et masse, contact mis : 11 à 14 V. Résistance primaire entre 1 et 2 : 0,8 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"},
     f_a_fuite: {
       valeur: "Charge en fluide : 510 ± 35 g. Compresseur Sanden SD6V12, huile Sanden SP 10 : 135 ± 10 cm³. Après éclatement d'un tuyau ou fuite rapide : ajouter 100 cm³ d'huile.",
       source: "Dialogys – MR « ensemble refroidissement de l'habitacle : pièces et ingrédients » (RDE-000261544)", maj: "2026-12-06" },
@@ -1981,6 +2013,8 @@ window.VALEURS_DEFAUT = {
       source: "ServiceBox – Valeurs de contrôle et de réglage : moteur EP injection directe (B1BB017QP0)", maj: "2026-12-06" }
   },
   "FJ-254-ZL – Peugeot 208 1.2 PureTech – EB2ADT (HNP)": {
+    "res_injecteur_ess": {"min": 1, "max": 2, "valeur": "Injection directe : injecteur, broches 1 et 2 (fils 1211B et 1321B, 1212B et 1322B…) : 1 à 2 Ω. Pas de + 12 V permanent à l'injecteur (pilotage par le calculateur).", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
+    "u_alim_bobine": {"min": 11, "valeur": "Broche A2 du calculateur = + 12 V des bobines ; commande bobine 1 = broche A85 (ralenti : 5 V / 1 ms).", "source": "Repérage constructeur + valeurs Autodata (repris de l'application Pannes atelier, panne n° 34)", "maj": "2026-12-06"},
     "u_fusible_pompe": {
       min: 11,
       "valeur": "Fusible F20 30 A, boîtier compartiment moteur (gestion moteur, pompe à carburant). Contact mis : + 12 V sur les deux points de test du dessus ET en sortie d'emplacement. Attention au piège de l'atelier : fusible à patte coupée = 12 V sur les deux points de test mais 0 V en sortie.",
