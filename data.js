@@ -1916,7 +1916,8 @@ window.VALEURS_DEFAUT = {
     "res_injecteur_ess": {"min": 11.6, "max": 12.4, "valeur": "Résistance de l'injecteur : 11,6 à 12,4 Ω. Commande broche B43 du calculateur : impulsions de 3 ms au ralenti.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"}
   },
   "EL-875-ML – Citroën Xsara 1.8 – LFX (XU7JB)": {
-    "res_injecteur_ess": {"valeur": "Injecteur, broches 1 et 2 (fils 1211 et 1321) : 16 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
+    "pression_ess": {"min": 2.8, "max": 3.2, "valeur": "Régulateur WEBER RPM 40 en bout de rampe : pression de régulation 3 bar. Pompe immergée 12 V, débit 115 à 120 l/h.", "source": "ServiceBox Xsara – Caractéristiques : système d'injection multipoint Magneti-Marelli 1AP20 (B1HB29P0)", "maj": "2026-12-06"},
+    "res_injecteur_ess": {"min": 13.5, "max": 15.5, "valeur": "Injecteurs WEBER IWP 149 (Picojet), connecteur 2 voies noir : résistance 14,5 Ω. Attention : Autodata (repris dans Pannes atelier, panne n° 9) indique 16 Ω ; la valeur constructeur est 14,5 Ω.", "source": "ServiceBox Xsara – Caractéristiques : système d'injection multipoint Magneti-Marelli 1AP20, moteur LFX (B1HB29P0)", "maj": "2026-12-06"},
     "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1211) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
     "u_alim_bobine": {"min": 11, "valeur": "Bobine, fil 1226 et masse, moteur lancé : 11 à 14 V. Résistance primaire (fils 113 et 1226) : 0,8 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"}
   },
@@ -1934,7 +1935,8 @@ window.VALEURS_DEFAUT = {
     "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 3 (fil 1131A) et masse, moteur lancé : 11 à 14 V. Masse : broche 2 (fil M1131) et masse = 0 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"}
   },
   "DZ-638-XJ – Citroën C3 (I) 1.4 – KFV (TU3JP)": {
-    "res_injecteur_ess": {"valeur": "Injecteur, broches 1 et 2 (fils 1211 et 1321) : 14,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"},
+    "pression_ess": {"min": 3.3, "max": 3.7, "valeur": "Régulateur de pression intégré à l'ensemble pompe-jauge : 3,5 bar. Pompe électrique immergée 12 V.", "source": "ServiceBox C3 – Caractéristiques : système d'injection multipoint (B1HB6BP0)", "maj": "2026-12-06"},
+    "res_injecteur_ess": {"min": 13.5, "max": 15.5, "valeur": "Injecteur SAGEM (TU3JP), connecteur 2 voies noir : résistance 14,5 Ω (broches 1 et 2, fils 1211 et 1321). Autodata donne la même valeur.", "source": "ServiceBox C3 – Caractéristiques : système d'injection multipoint (B1HB6BP0)", "maj": "2026-12-06"},
     "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1211) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"},
     "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 4 (fil 1150) et masse, moteur lancé : 11 à 14 V. Résistance primaire entre 1 et 4 (fils 1151 et 1150) : 3 à 4 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"}
   },
