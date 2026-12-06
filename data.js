@@ -193,7 +193,38 @@ window.ARBRES = [
       q: "Contact mis : entend-on la pompe à carburant fonctionner 2 à 3 secondes ?",
       pourquoi: "À la mise du contact, le calculateur fait tourner la pompe quelques secondes pour mettre le circuit en pression.",
       outil: "Écoute (trappe de réservoir ouverte si besoin)",
-      rep: [["Oui", "e2"], ["Non", "f_e_pompe"]]
+      rep: [["Oui", "e2"], ["Non", "e1b"]]
+    },
+    e1b: {
+      q: "Fusible de la pompe à carburant, contact mis : mesurer la tension EN SORTIE d'emplacement du fusible (côté pompe), pas seulement sur les points de test du dessus.",
+      pourquoi: "Sur les deux points de test du dessus, on peut trouver 12 V alors que le fusible ne laisse rien passer (patte coupée, mauvais contact dans l'emplacement). Seule la tension en sortie d'emplacement prouve que le courant passe vers la pompe.",
+      outil: "Multimètre (pointe fine), schéma du boîtier fusibles",
+      mesure: { cle: "u_fusible_pompe", unite: "V", indicatif: "Tension batterie (environ 12 V) en sortie d'emplacement, contact mis" },
+      doc: "Repère et calibre du fusible de pompe : schéma électrique / boîtier fusibles (ServiceBox, Dialogys, Autodata)",
+      rep: [["Tension batterie en sortie", "e1c"], ["0 V en sortie, mais 12 V en entrée", "f_e_fusible"], ["0 V partout (entrée et sortie)", "f_e_alim_fus"]]
+    },
+    e1c: {
+      q: "Relais de la pompe : à la mise du contact (ou en test actionneur), mesurer la tension sur la borne de commande du relais (côté calculateur).",
+      pourquoi: "Le calculateur commande le relais en mettant sa bobine à la masse quelques secondes. Commande active : la borne tombe vers 0 V. Si elle reste à 12 V, le calculateur ne commande pas (ou le fil de commande est coupé).",
+      outil: "Multimètre ou lampe témoin, test actionneur au diag",
+      mesure: { cle: "u_cmd_relais_pompe", unite: "V", indicatif: "Commande active : moins de 1 V ; repos : environ 12 V" },
+      doc: "Brochage du relais de pompe et de sa commande calculateur : schéma électrique constructeur",
+      rep: [["Commande présente (passe vers 0 V)", "e1d"], ["Pas de commande (reste à 12 V)", "f_e_cmd_relais"]]
+    },
+    e1d: {
+      q: "Connecteur de la pompe BRANCHÉ, contact mis (pendant les 2 à 3 secondes) ou en test actionneur : mesurer la tension entre le + et le − de la pompe.",
+      pourquoi: "On mesure sous charge. Toute la tension arrive mais la pompe ne tourne pas : la pompe est HS. Rien n'arrive : le relais ou le fil entre le relais et la pompe est en cause.",
+      outil: "Multimètre (piquer à l'arrière du connecteur), accès sous la banquette ou par la trappe",
+      mesure: { cle: "u_pompe", unite: "V", indicatif: "Proche de la tension batterie (perte totale < 0,5 V)" },
+      doc: "Brochage du connecteur de pompe : schéma électrique constructeur",
+      rep: [["Tension batterie présente", "e1e"], ["Tension absente ou très faible", "f_e_relais_fil"]]
+    },
+    e1e: {
+      q: "Pompe commandée : mesurer la chute de tension entre la masse de la pompe (borne − du connecteur) et la borne − de la batterie.",
+      pourquoi: "Une masse oxydée ou desserrée « vole » de la tension : la pompe ne tourne pas alors que le + est bon.",
+      outil: "Multimètre",
+      mesure: { cle: "chute_masse_pompe", unite: "V", indicatif: "Moins de 0,2 V" },
+      rep: [["Masse correcte (chute faible)", "f_e_pompe"], ["Chute trop élevée", "f_e_masse_pompe"]]
     },
     e2: {
       q: "Contrôler la pression de carburant (ou la lire au diag sur injection directe).",
@@ -261,10 +292,30 @@ window.ARBRES = [
       cause: "Capteur de régime / position vilebrequin HS, fil coupé, entrefer incorrect ou cible abîmée.",
       confirmer: "Capteur inductif : résistance (souvent quelques centaines à environ 1 500 Ω) et signal alternatif à l'oscilloscope. Capteur à effet Hall : alimentation (5 ou 12 V), masse et signal carré. Contrôler la continuité jusqu'au calculateur.",
       reparer: "Remplacer le capteur ou réparer le câblage. Effacer les codes." },
-    f_e_pompe: { fin: true, titre: "Pompe à carburant non alimentée ou HS",
-      cause: "Fusible, relais de pompe, fil, connecteur ou pompe défectueuse.",
-      confirmer: "Tension au connecteur de pompe à la mise du contact (ou en test actionneur). Tension présente mais pompe muette : pompe HS (vérifier aussi la masse).",
-      reparer: "Remplacer le fusible / relais / pompe, ou réparer le câblage." },
+    f_e_pompe: { fin: true, titre: "Pompe à carburant HS",
+      cause: "La pompe reçoit toute la tension et sa masse est bonne, mais elle ne tourne pas.",
+      confirmer: "Pompe débranchée : résistance du moteur de pompe (quelques ohms ; infinie = bobinage coupé). Taper légèrement sur le réservoir pendant la commande peut la faire repartir (charbons usés) : ça confirme la panne.",
+      reparer: "Remplacer la pompe (ou le module de jauge-pompe) selon la méthode constructeur." },
+    f_e_fusible: { fin: true, titre: "Fusible de pompe coupé ou mauvais contact",
+      cause: "Le courant arrive à l'entrée du fusible mais ne ressort pas : fusible fondu, patte coupée ou cassée, ou mauvais contact dans l'emplacement.",
+      confirmer: "Fusible déposé : continuité (0 Ω) et état des pattes ; état des contacts de l'emplacement. Si le fusible est fondu, rechercher le court-circuit (pompe, fil) avant d'en remettre un.",
+      reparer: "Remplacer le fusible par un fusible neuf du même calibre ; réparer l'emplacement si besoin." },
+    f_e_alim_fus: { fin: true, titre: "Boîtier fusibles non alimenté",
+      cause: "Ni entrée ni sortie : l'alimentation du boîtier (ou de cette rangée de fusibles) manque : relais principal, + après contact, fusible maxi, câble.",
+      confirmer: "Contrôler les autres fusibles de la même alimentation, le relais principal (ou de puissance) et le câble d'alimentation du boîtier.",
+      reparer: "Réparer l'alimentation du boîtier (fusible maxi, relais, câble)." },
+    f_e_cmd_relais: { fin: true, titre: "Relais de pompe non commandé",
+      cause: "Le calculateur ne met pas la commande du relais à la masse : fil de commande coupé (boîte à pannes), connecteur, calculateur, ou condition non remplie (antidémarrage, information choc).",
+      confirmer: "Continuité du fil de commande entre le relais et le calculateur (batterie débranchée) ; lire les codes défauts du relais ; vérifier l'antidémarrage et l'information choc.",
+      reparer: "Réparer le fil ou le connecteur ; remplacer le calculateur en dernier recours (après avis du formateur / chef d'atelier)." },
+    f_e_relais_fil: { fin: true, titre: "Relais de pompe HS ou fil vers la pompe coupé",
+      cause: "Le relais est commandé mais le + n'arrive pas à la pompe : contacts du relais HS, ou fil / connecteur entre le relais et la pompe coupé.",
+      confirmer: "Tension en sortie du relais (borne 87) pendant la commande : présente → fil ou connecteur vers la pompe ; absente → relais HS (le remplacer par un relais identique pour essai).",
+      reparer: "Remplacer le relais ou réparer le fil / le connecteur." },
+    f_e_masse_pompe: { fin: true, titre: "Masse de la pompe défectueuse",
+      cause: "Point de masse oxydé, desserré ou fil de masse coupé.",
+      confirmer: "Chute de tension par tronçons pour localiser la mauvaise connexion.",
+      reparer: "Nettoyer et resserrer le point de masse, ou réparer le fil." },
     f_e_pression: { fin: true, titre: "Pression de carburant insuffisante",
       cause: "Filtre colmaté, régulateur de pression, pompe usée, fuite, crépine bouchée.",
       confirmer: "Mesurer le débit de la pompe et la tenue en pression moteur arrêté.",
@@ -709,6 +760,10 @@ window.EVALS = {
   d10: {min:9, ok:0, bas:1},
   n3:  {min:50, ok:0, bas:1},
   e2:  {min:2.5, bas:1, haut:1, ok:0},
+  e1b: {min:11, zero:0.5, zeroIdx:1, bas:1, ok:0},
+  e1c: {max:1.5, haut:1, ok:0},
+  e1d: {min:11, bas:1, ok:0},
+  e1e: {max:0.2, haut:1, ok:0},
   g2:  {max:2, haut:0, ok:1},
   g3:  {min:150, bas:1, ok:0},
   c1:  {min:13, max:15, bas:0, haut:1, ok:2},
@@ -1806,6 +1861,12 @@ window.VALEURS_DEFAUT = {
       source: "ServiceBox – Valeurs de contrôle et de réglage : moteur EP injection directe (B1BB017QP0)", maj: "2026-12-06" }
   },
   "FJ-254-ZL – Peugeot 208 1.2 PureTech – EB2ADT (HNP)": {
+    "u_fusible_pompe": {
+      min: 11,
+      "valeur": "Fusible F20 30 A, boîtier compartiment moteur (gestion moteur, pompe à carburant). Contact mis : + 12 V sur les deux points de test du dessus ET en sortie d'emplacement. Attention au piège de l'atelier : fusible à patte coupée = 12 V sur les deux points de test mais 0 V en sortie.",
+      "source": "Autodata (fusible F20, repris de l'application Pannes atelier, panne n° 1 de la 208 FJ-254-ZL)",
+      "maj": "2026-12-06"
+    },
     "bat_repos": {
       min: 12.4,
           "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
