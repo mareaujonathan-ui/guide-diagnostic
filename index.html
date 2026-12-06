@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guide de diagnostic – Atelier mécanique</title>
+<meta name="theme-color" content="#14202b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --fond:#eef1f4; --carte:#fff; --encre:#14202b; --doux:#5b6b78; --trait:#d6dde3;
+  --bleu:#1c5d99; --bleu-clair:#e3eef8; --vert:#1e7a46; --vert-clair:#e2f4e9;
+  --ambre:#9a6200; --ambre-clair:#fff3d9; --rouge:#b3261e; --rouge-clair:#fde7e5;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.45}
+header{background:var(--encre);color:#fff;padding:14px 16px calc(14px) ;position:sticky;top:0;z-index:5;
+  display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:650;letter-spacing:.2px}
+header .mode{font-size:13px;padding:4px 10px;border-radius:99px;background:#2b3c4c;white-space:nowrap}
+main{max-width:860px;margin:0 auto;padding:16px 14px 110px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--trait);
+  display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;font:inherit;font-size:13px;color:var(--doux);padding:6px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px;cursor:pointer}
+nav button.actif{color:var(--bleu);font-weight:650}
+nav svg{width:24px;height:24px}
+h2{font-size:21px;margin:6px 0 12px}
+h3{font-size:17px;margin:18px 0 8px}
+.carte{background:var(--carte);border-radius:var(--r);padding:16px;margin:0 0 12px;border:1px solid var(--trait)}
+.ligne{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.champ{display:block;font-size:14px;color:var(--doux);margin:10px 0 4px}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--trait);border-radius:10px;background:#fff;color:var(--encre)}
+textarea{min-height:80px}
+.bascule{display:flex;background:var(--fond);border-radius:12px;padding:4px;gap:4px}
+.bascule button{flex:1;border:0;border-radius:9px;padding:12px;font:inherit;background:none;color:var(--doux);cursor:pointer}
+.bascule button.on{background:#fff;color:var(--encre);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.symptome{text-align:left;border:1px solid var(--trait);background:#fff;border-radius:var(--r);padding:16px;font:inherit;cursor:pointer;color:var(--encre)}
+.symptome:active{transform:scale(.99)}
+.symptome .sys{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--bleu);font-weight:700}
+.symptome .t{font-size:18px;font-weight:650;margin:4px 0}
+.symptome .s{font-size:14px;color:var(--doux)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:16px;font:inherit;font-weight:600;cursor:pointer;text-align:left;margin:0 0 10px}
+.btn.rep{background:var(--bleu);color:#fff;font-size:18px}
+.btn.rep:active{background:#154a7a}
+.btn.sec{background:#fff;border:1px solid var(--trait);color:var(--encre);text-align:center}
+.btn.vert{background:var(--vert);color:#fff;text-align:center}
+.btn.petit{display:inline-block;width:auto;padding:10px 14px;font-size:15px;margin:0}
+.fil{font-size:14px;color:var(--doux);margin-bottom:6px}
+.question{font-size:21px;font-weight:650;margin:2px 0 10px}
+.info{border-radius:10px;padding:12px 14px;margin:10px 0;font-size:16px}
+.info b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.i-pourquoi{background:var(--bleu-clair)} .i-pourquoi b{color:var(--bleu)}
+.i-secu{background:var(--rouge-clair)} .i-secu b{color:var(--rouge)}
+.i-officiel{background:var(--vert-clair);border-left:5px solid var(--vert)} .i-officiel b{color:var(--vert)}
+.i-indic{background:var(--ambre-clair);border-left:5px solid var(--ambre)} .i-indic b{color:var(--ambre)}
+.i-doc{background:#f1f3f5;font-size:15px} .i-doc b{color:var(--doux)}
+.outil{font-size:15px;color:var(--doux);margin:6px 0}
+.mesure{display:flex;gap:8px;align-items:center}
+.mesure input{flex:1}
+.mesure .u{font-weight:650;min-width:50px}
+details summary{cursor:pointer;color:var(--bleu);font-weight:600;padding:6px 0}
+.fin-titre{font-size:23px;font-weight:700;color:var(--vert);margin:4px 0 8px}
+.parcours{font-size:15px;margin:0;padding-left:20px}
+.parcours li{margin:0 0 6px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--fond);color:var(--doux)}
+.tag.ok{background:var(--vert-clair);color:var(--vert)} .tag.att{background:var(--ambre-clair);color:var(--ambre)}
+.vide{color:var(--doux);text-align:center;padding:30px 10px}
+.val-ligne{border-top:1px solid var(--trait);padding:12px 0}
+.val-ligne:first-child{border-top:0}
+.val-ligne .q{font-size:15px;font-weight:600}
+.val-ligne .ind{font-size:13px;color:var(--ambre);margin:3px 0 8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--encre);color:#fff;
+  padding:12px 18px;border-radius:10px;font-size:15px;z-index:20;max-width:90vw;text-align:center}
+.petitxt{font-size:14px;color:var(--doux)}
+@media (min-width:900px){ body{font-size:19px} .question{font-size:25px} .btn.rep{font-size:20px;padding:20px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Guide de diagnostic</h1>
+  <span class="mode" id="badgeMode">Apprenti</span>
+</header>
+<main id="app"></main>
+<nav>
+  <button data-ecran="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+  <button data-ecran="historique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
+  <button data-ecran="valeurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Valeurs</button>
+  <button data-ecran="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+</nav>
+
+<script src="data.js"></script>
+<script>
+/* ===================== Stockage local (sécurisé) ===================== */
+const LS = {
+  get(k, def){ try{ const v = localStorage.getItem("gd_"+k); return v===null?def:JSON.parse(v);}catch(e){return def;} },
+  set(k, v){ try{ localStorage.setItem("gd_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+/* ===================== État ===================== */
+let cfg = LS.get("cfg", { url:"", nom:"", mode:"apprenti" });
+let vehicules = LS.get("vehicules", window.VEHICULES_DEFAUT.slice());
+let valeurs = LS.get("valeurs", {});          // valeurs[vehicule][cle] = {valeur, source, maj}
+let historique = LS.get("historique", []);     // diagnostics (envoye: true/false)
+let formateurOK = false;
+let codeFormateur = "";
+let diag = null;                               // diagnostic en cours
+
+function enregistrerCfg(){ LS.set("cfg", cfg); majBadge(); }
+function majBadge(){ $("badgeMode").textContent = cfg.mode==="atelier" ? "Atelier" : "Apprenti"; }
+
+function toast(msg){
+  const t = document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2600);
+}
+
+/* ===================== Liaison Google (Apps Script) ===================== */
+async function apiGet(action){
+  if(!cfg.url) throw new Error("pas d'adresse");
+  const r = await fetch(cfg.url + "?action=" + encodeURIComponent(action));
+  return r.json();
+}
+async function apiPost(obj){
+  if(!cfg.url) throw new Error("pas d'adresse");
+  const r = await fetch(cfg.url, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(obj) });
+  return r.json();
+}
+async function synchroniser(silencieux){
+  if(!cfg.url) return;
+  try{
+    const d = await apiGet("donnees");
+    if(d && d.ok){
+      if(Array.isArray(d.vehicules) && d.vehicules.length){ vehicules = d.vehicules; LS.set("vehicules", vehicules); }
+      if(Array.isArray(d.valeurs)){
+        const v = {};
+        d.valeurs.forEach(x=>{ (v[x.vehicule] = v[x.vehicule] || {})[x.cle] = { valeur:x.valeur, source:x.source, maj:x.maj }; });
+        valeurs = v; LS.set("valeurs", valeurs);
+      }
+      if(!silencieux) toast("Données à jour");
+    }
+  }catch(e){ if(!silencieux) toast("Pas de connexion à la feuille Google"); }
+  // renvoyer les diagnostics non envoyés
+  for(const h of historique.filter(h=>!h.envoye)){
+    try{ const r = await apiPost(Object.assign({action:"diag"}, h)); if(r && r.ok){ h.envoye = true; } }catch(e){ break; }
+  }
+  LS.set("historique", historique);
+}
+
+/* ===================== Navigation ===================== */
+let ecranCourant = "accueil";
+function aller(ecran){
+  ecranCourant = ecran;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("actif", b.dataset.ecran===ecran));
+  ({accueil:ecranAccueil, etape:ecranEtape, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages})[ecran]();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if(diag && ecranCourant==="etape" && !confirm("Quitter le diagnostic en cours ?")) return;
+  if(ecranCourant==="etape") diag=null;
+  aller(b.dataset.ecran);
+});
+
+/* ===================== Accueil ===================== */
+function ecranAccueil(){
+  const vSel = diag ? diag.vehicule : LS.get("dernierVehicule","");
+  $("app").innerHTML = `
+    <div class="carte">
+      <div class="bascule" id="bascMode">
+        <button data-m="apprenti" class="${cfg.mode!=="atelier"?"on":""}">Mode Apprenti</button>
+        <button data-m="atelier" class="${cfg.mode==="atelier"?"on":""}">Mode Atelier</button>
+      </div>
+      <p class="petitxt" style="margin:8px 2px 0">${cfg.mode==="atelier"
+        ? "Mode Atelier : toutes les valeurs sont affichées directement, explications repliées."
+        : "Mode Apprenti : explications à chaque étape ; la valeur attendue est cachée tant que tu n'as pas noté ta mesure."}</p>
+      <label class="champ" for="selV">Véhicule</label>
+      <select id="selV">
+        <option value="">— Choisir —</option>
+        ${vehicules.map(v=>`<option ${v===vSel?"selected":""}>${esc(v)}</option>`).join("")}
+        <option value="__autre" ${vSel && !vehicules.includes(vSel)?"selected":""}>Autre véhicule (client)…</option>
+      </select>
+      <div id="autreV" style="display:${vSel && !vehicules.includes(vSel)?"block":"none"}">
+        <label class="champ" for="txtV">Marque, modèle, immatriculation</label>
+        <input id="txtV" value="${vSel && !vehicules.includes(vSel)?esc(vSel):""}" placeholder="ex. Clio V – AB-123-CD">
+      </div>
+      <label class="champ" for="txtNom">Ton nom</label>
+      <input id="txtNom" value="${esc(cfg.nom)}" placeholder="Prénom NOM">
+    </div>
+    <h2>Quel est le symptôme ?</h2>
+    <div class="grille">
+      ${window.ARBRES.map(a=>`<button class="symptome" data-a="${a.id}">
+        <div class="sys">${esc(a.systeme)}</div><div class="t">${esc(a.titre)}</div><div class="s">${esc(a.sous)}</div></button>`).join("")}
+    </div>`;
+  document.querySelectorAll("#bascMode button").forEach(b=>b.onclick=()=>{ cfg.mode=b.dataset.m; enregistrerCfg(); ecranAccueil(); });
+  $("selV").onchange = e => { $("autreV").style.display = e.target.value==="__autre" ? "block" : "none"; };
+  $("txtNom").onchange = e => { cfg.nom = e.target.value.trim(); enregistrerCfg(); };
+  document.querySelectorAll(".symptome").forEach(b=>b.onclick=()=>{
+    let v = $("selV").value; if(v==="__autre") v = $("txtV").value.trim();
+    if(!v){ toast("Choisis d'abord le véhicule"); $("selV").focus(); return; }
+    cfg.nom = $("txtNom").value.trim(); enregistrerCfg(); LS.set("dernierVehicule", v);
+    const arbre = window.ARBRES.find(a=>a.id===b.dataset.a);
+    diag = { id: Date.now().toString(36), debut:new Date().toISOString(), arbre, vehicule:v, pile:[arbre.debut], reponses:[] };
+    aller("etape");
+  });
+}
+
+/* ===================== Étape ===================== */
+function valeurPour(veh, cle){
+  const v = (valeurs[veh]||{})[cle];
+  if(v && v.valeur) return v;
+  return ((window.VALEURS_DEFAUT||{})[veh]||{})[cle];
+}
+function valeurVehicule(cle){ return valeurPour(diag.vehicule, cle); }
+
+function blocValeur(m){
+  const vc = valeurVehicule(m.cle);
+  const off = vc && vc.valeur ? `<div class="info i-officiel"><b>Valeur constructeur – ${esc(diag.vehicule)}</b>${esc(vc.valeur)} ${esc(m.unite)}<div class="petitxt">Source : ${esc(vc.source||"non précisée")}${vc.maj && !isNaN(new Date(vc.maj))?" – "+new Date(vc.maj).toLocaleDateString("fr-FR"):""}</div></div>` : "";
+  const ind = `<div class="info i-indic"><b>Valeur indicative générale (à confirmer)</b>${esc(m.indicatif)}</div>`;
+  return off + (off && cfg.mode==="atelier" ? `<details><summary>Voir aussi la valeur indicative générale</summary>${ind}</details>` : ind);
+}
+
+function ecranEtape(){
+  if(!diag){ aller("accueil"); return; }
+  const a = diag.arbre, id = diag.pile[diag.pile.length-1], e = a.etapes[id];
+  if(e.fin) return ecranFin(e);
+  const n = diag.pile.length, apprenti = cfg.mode!=="atelier";
+  const dejaSaisi = (diag.reponses.find(r=>r.etape===id)||{}).valeur || "";
+  const m = e.mesure;
+  $("app").innerHTML = `
+    <div class="fil">${esc(a.titre)} · ${esc(diag.vehicule)} · étape ${n}</div>
+    <div class="carte">
+      <div class="question">${esc(e.q)}</div>
+      ${e.outil?`<div class="outil">🔧 ${esc(e.outil)}</div>`:""}
+      ${e.secu?`<div class="info i-secu"><b>Sécurité</b>${esc(e.secu)}</div>`:""}
+      ${e.pourquoi ? (apprenti
+          ? `<div class="info i-pourquoi"><b>Pourquoi ce contrôle ?</b>${esc(e.pourquoi)}</div>`
+          : `<details><summary>Pourquoi ce contrôle ?</summary><div class="info i-pourquoi">${esc(e.pourquoi)}</div></details>`) : ""}
+      ${m?`
+        <label class="champ" for="valMes">Ta mesure</label>
+        <div class="mesure"><input id="valMes" inputmode="decimal" value="${esc(dejaSaisi)}" placeholder="Valeur relevée"><span class="u">${esc(m.unite)}</span></div>
+        <div id="zoneVal">${apprenti && !dejaSaisi ? `<button class="btn sec" id="voirVal" style="margin-top:10px">Afficher la valeur attendue</button>` : blocValeur(m)}</div>`:""}
+      ${e.doc?`<div class="info i-doc"><b>Où trouver la valeur constructeur</b>${esc(e.doc)}</div>`:""}
+    </div>
+    <h3>Résultat du contrôle</h3>
+    ${e.rep.map((r,i)=>`<button class="btn rep" data-i="${i}">${esc(r[0])}</button>`).join("")}
+    <div class="ligne" style="margin-top:14px">
+      ${n>1?`<button class="btn sec petit" id="retour">← Étape précédente</button>`:""}
+      <button class="btn sec petit" id="abandon">Abandonner</button>
+    </div>`;
+  if($("voirVal")) $("voirVal").onclick = ()=>{
+    if(!$("valMes").value.trim() && !confirm("Tu n'as pas encore noté ta mesure. Afficher quand même la valeur ?")) return;
+    $("zoneVal").innerHTML = blocValeur(m);
+  };
+  document.querySelectorAll(".btn.rep").forEach(b=>b.onclick=()=>{
+    const r = e.rep[+b.dataset.i];
+    diag.reponses = diag.reponses.filter(x=>x.etape!==id);
+    diag.reponses.push({ etape:id, q:e.q, reponse:r[0], valeur: m ? $("valMes").value.trim() : "", unite: m?m.unite:"" });
+    diag.pile.push(r[1]); ecranEtape(); window.scrollTo(0,0);
+  });
+  if($("retour")) $("retour").onclick = ()=>{ diag.pile.pop(); ecranEtape(); window.scrollTo(0,0); };
+  $("abandon").onclick = ()=>{ if(confirm("Abandonner ce diagnostic ?")){ diag=null; aller("accueil"); } };
+}
+
+function parcoursTexte(){
+  return diag.pile.slice(0,-1).map((id,i)=>{
+    const r = diag.reponses.find(x=>x.etape===id) || {};
+    return `${i+1}. ${r.q||id} → ${r.reponse||"?"}${r.valeur?` (mesuré : ${r.valeur} ${r.unite})`:""}`;
+  }).join("\n");
+}
+
+function ecranFin(f){
+  const etapes = diag.pile.slice(0,-1);
+  $("app").innerHTML = `
+    <div class="fil">${esc(diag.arbre.titre)} · ${esc(diag.vehicule)}</div>
+    <div class="carte">
+      <div class="petitxt">Cause probable</div>
+      <div class="fin-titre">${esc(f.titre)}</div>
+      <p>${esc(f.cause)}</p>
+      <div class="info i-pourquoi"><b>Contrôle de confirmation</b>${esc(f.confirmer)}</div>
+      <div class="info i-officiel"><b>Remise en état</b>${esc(f.reparer)}</div>
+      ${(()=>{const n=valeurVehicule(diag.pile[diag.pile.length-1]); return n&&n.valeur?`<div class="info i-officiel"><b>Données constructeur – ${esc(diag.vehicule)}</b>${esc(n.valeur)}<div class="petitxt">Source : ${esc(n.source||"")}</div></div>`:"";})()}
+      <p class="petitxt">Avant toute remise en état : confirmer la panne et suivre la méthode du constructeur (ServiceBox / Dialogys / Autodata).</p>
+    </div>
+    <div class="carte">
+      <h3 style="margin-top:0">Ton parcours</h3>
+      <ol class="parcours">${etapes.map(id=>{const r=diag.reponses.find(x=>x.etape===id)||{};
+        return `<li>${esc(r.q)}<br><b>→ ${esc(r.reponse)}</b>${r.valeur?` <span class="tag">${esc(r.valeur)} ${esc(r.unite)}</span>`:""}</li>`;}).join("")}</ol>
+    </div>
+    <div class="carte">
+      <label class="champ" style="margin-top:0">La panne est-elle confirmée ?</label>
+      <select id="selConf"><option>Pas encore vérifiée</option><option>Oui, panne confirmée</option><option>Non, ce n'était pas ça</option></select>
+      <label class="champ" for="txtCom">Commentaire (ce que tu as trouvé exactement)</label>
+      <textarea id="txtCom" placeholder="ex. fil n°3 coupé au connecteur C1, 0 V mesuré"></textarea>
+    </div>
+    <button class="btn vert" id="enreg">Enregistrer le diagnostic</button>
+    <div class="ligne">
+      <button class="btn sec petit" id="retour">← Étape précédente</button>
+      <button class="btn sec petit" id="nouveau">Nouveau diagnostic</button>
+    </div>`;
+  $("retour").onclick = ()=>{ diag.pile.pop(); ecranEtape(); };
+  $("nouveau").onclick = ()=>{ diag=null; aller("accueil"); };
+  $("enreg").onclick = async ()=>{
+    const h = { id:diag.id, date:new Date().toISOString(), technicien:cfg.nom||"", mode:cfg.mode, vehicule:diag.vehicule,
+      symptome:diag.arbre.titre, conclusion:f.titre, parcours:parcoursTexte(),
+      confirme:$("selConf").value, commentaire:$("txtCom").value.trim(), envoye:false };
+    historique.unshift(h); LS.set("historique", historique);
+    $("enreg").disabled = true; $("enreg").textContent = "Enregistrement…";
+    if(cfg.url){
+      try{ const r = await apiPost(Object.assign({action:"diag"}, h)); if(r&&r.ok){ h.envoye=true; LS.set("historique", historique); } }catch(e){}
+    }
+    toast(h.envoye ? "Diagnostic enregistré dans la feuille Google" : "Enregistré sur cet appareil (envoi plus tard)");
+    diag=null; aller("historique");
+  };
+}
+
+/* ===================== Historique ===================== */
+function ecranHistorique(){
+  const nonEnv = historique.filter(h=>!h.envoye).length;
+  $("app").innerHTML = `<h2>Historique</h2>
+    ${nonEnv && cfg.url?`<button class="btn sec" id="renv">Envoyer les ${nonEnv} diagnostic(s) en attente</button>`:""}
+    ${historique.length? historique.map(h=>`
+      <div class="carte">
+        <div class="ligne" style="justify-content:space-between">
+          <b>${esc(h.conclusion)}</b>
+          <span class="tag ${h.envoye?"ok":"att"}">${h.envoye?"Envoyé":"Sur l'appareil"}</span>
+        </div>
+        <div class="petitxt">${new Date(h.date).toLocaleString("fr-FR")} · ${esc(h.vehicule)} · ${esc(h.technicien||"—")}</div>
+        <div class="petitxt">${esc(h.symptome)} · ${esc(h.confirme)}</div>
+        <details><summary>Détail</summary><pre style="white-space:pre-wrap;font:inherit;font-size:15px">${esc(h.parcours)}</pre>${h.commentaire?`<p><b>Commentaire :</b> ${esc(h.commentaire)}</p>`:""}</details>
+      </div>`).join("") : `<div class="vide">Aucun diagnostic enregistré sur cet appareil.</div>`}`;
+  if($("renv")) $("renv").onclick = async ()=>{ await synchroniser(true); ecranHistorique(); };
+}
+
+/* ===================== Valeurs constructeur (formateurs) ===================== */
+function toutesLesMesures(){
+  const liste = [], vues = new Set();
+  window.ARBRES.forEach(a=>Object.values(a.etapes).forEach(e=>{
+    if(e.mesure && !vues.has(e.mesure.cle)){ vues.add(e.mesure.cle); liste.push({arbre:a.titre, e}); }
+  }));
+  return liste;
+}
+function ecranValeurs(){
+  if(!formateurOK){
+    $("app").innerHTML = `<h2>Valeurs constructeur</h2>
+      <div class="carte"><p>Espace réservé aux formateurs : saisie des valeurs relevées dans ServiceBox, Dialogys ou Autodata pour chaque véhicule de l'atelier.</p>
+      <label class="champ" for="code">Code formateur</label><input id="code" type="password" autocomplete="off">
+      <button class="btn vert" id="ok" style="margin-top:12px">Entrer</button>
+      ${cfg.url?"":`<p class="petitxt">Feuille Google non reliée (Réglages) : les valeurs seront gardées sur cet appareil seulement.</p>`}</div>`;
+    $("ok").onclick = async ()=>{
+      const c = $("code").value.trim(); if(!c) return;
+      if(cfg.url){
+        try{ const r = await apiPost({action:"verif", code:c}); if(!(r&&r.ok)){ toast("Code incorrect"); return; } }
+        catch(e){ toast("Pas de connexion à la feuille Google"); return; }
+      }
+      formateurOK = true; codeFormateur = c; ecranValeurs();
+    };
+    return;
+  }
+  const vSel = LS.get("vehValeurs", vehicules[0]||"");
+  const vv = Object.assign({}, (window.VALEURS_DEFAUT||{})[vSel]||{}, valeurs[vSel]||{});
+  const mes = toutesLesMesures();
+  $("app").innerHTML = `<h2>Valeurs constructeur</h2>
+    <div class="carte">
+      <label class="champ" style="margin-top:0" for="selVV">Véhicule</label>
+      <select id="selVV">${vehicules.map(v=>`<option ${v===vSel?"selected":""}>${esc(v)}</option>`).join("")}</select>
+      <div class="ligne" style="margin-top:10px">
+        <input id="nouvV" placeholder="Ajouter un véhicule (ex. Clio IV – AA-000-AA)" style="flex:1">
+        <button class="btn sec petit" id="ajV">Ajouter</button>
+      </div>
+      <p class="petitxt">${Object.keys(vv).length} valeur(s) renseignée(s) sur ${mes.length} pour ce véhicule.</p>
+    </div>
+    <div class="carte">
+      ${mes.map(({arbre,e})=>{const x=vv[e.mesure.cle]||{};return `
+        <div class="val-ligne">
+          <div class="petitxt">${esc(arbre)}</div>
+          <div class="q">${esc(e.q)}</div>
+          <div class="ind">Indicatif : ${esc(e.mesure.indicatif)}</div>
+          <div class="ligne">
+            <input data-cle="${e.mesure.cle}" class="vIn" value="${esc(x.valeur||"")}" placeholder="Valeur constructeur" style="flex:2;min-width:150px">
+            <span class="u">${esc(e.mesure.unite)}</span>
+            <select data-cle="${e.mesure.cle}" class="sIn" style="flex:1;min-width:140px">
+              ${["ServiceBox","Dialogys","Autodata","Mesure sur véhicule sain"].concat(x.source&&!["ServiceBox","Dialogys","Autodata","Mesure sur véhicule sain"].includes(x.source)?[x.source]:[]).map(s=>`<option ${x.source===s?"selected":""}>${esc(s)}</option>`).join("")}
+            </select>
+            <button class="btn sec petit sav" data-cle="${e.mesure.cle}">Enregistrer</button>
+          </div>
+        </div>`;}).join("")}
+    </div>`;
+  $("selVV").onchange = e=>{ LS.set("vehValeurs", e.target.value); ecranValeurs(); };
+  $("ajV").onclick = async ()=>{
+    const v = $("nouvV").value.trim(); if(!v || vehicules.includes(v)) return;
+    vehicules.push(v); LS.set("vehicules", vehicules); LS.set("vehValeurs", v);
+    if(cfg.url){ try{ await apiPost({action:"vehicule", code:codeFormateur, vehicule:v}); }catch(e){ toast("Ajouté sur l'appareil, pas envoyé"); } }
+    ecranValeurs();
+  };
+  document.querySelectorAll(".sav").forEach(b=>b.onclick = async ()=>{
+    const cle = b.dataset.cle;
+    const valeur = document.querySelector(`.vIn[data-cle="${cle}"]`).value.trim();
+    const source = document.querySelector(`.sIn[data-cle="${cle}"]`).value;
+    const maj = new Date().toISOString();
+    (valeurs[vSel] = valeurs[vSel] || {})[cle] = { valeur, source, maj }; LS.set("valeurs", valeurs);
+    if(cfg.url){
+      try{ const r = await apiPost({action:"valeur", code:codeFormateur, vehicule:vSel, cle, valeur, source});
+           toast(r&&r.ok ? "Valeur partagée" : "Refusé : code formateur"); }
+      catch(e){ toast("Gardée sur l'appareil (pas de connexion)"); }
+    } else toast("Valeur gardée sur cet appareil");
+  });
+}
+
+/* ===================== Réglages ===================== */
+function ecranReglages(){
+  $("app").innerHTML = `<h2>Réglages</h2>
+    <div class="carte">
+      <label class="champ" style="margin-top:0" for="url">Adresse de la feuille Google (application Web Apps Script)</label>
+      <input id="url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec">
+      <p class="petitxt">Sert à partager l'historique des diagnostics et les valeurs constructeur entre tous les appareils (téléphones, écran de l'atelier).</p>
+      <button class="btn vert" id="sav">Enregistrer et synchroniser</button>
+    </div>
+    <div class="carte">
+      <h3 style="margin-top:0">À venir</h3>
+      <p class="petitxt">Lecture en direct par prise OBD (boîtier Bluetooth ELM327 compatible BLE, Chrome sur Android) : codes défauts et paramètres OBD normalisés uniquement, pas les données spécifiques constructeur de la valise.</p>
+    </div>
+    <div class="carte">
+      <h3 style="margin-top:0">À savoir</h3>
+      <p class="petitxt">Les valeurs « indicatives » sont des valeurs générales (proposition) : elles ne remplacent pas la documentation constructeur. Les valeurs en vert ont été relevées par un formateur dans ServiceBox, Dialogys ou Autodata pour le véhicule choisi.</p>
+    </div>`;
+  $("sav").onclick = async ()=>{ cfg.url = $("url").value.trim(); enregistrerCfg(); await synchroniser(false); };
+}
+
+/* ===================== Démarrage ===================== */
+majBadge();
+aller("accueil");
+synchroniser(true);
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
