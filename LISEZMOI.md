@@ -1,11 +1,14 @@
 # Guide de diagnostic – Atelier mécanique
 
-Application qui guide pas à pas la recherche de panne **par symptôme**, en mode **Apprenti** (explications, valeur attendue cachée tant que la mesure n'est pas notée) ou **Atelier** (tout affiché directement).
+Application de **diagnostic assisté** : immatriculation ou VIN → effet client → codes défauts → contrôles guidés avec saisie obligatoire des mesures, comparaison aux valeurs constructeur, compte rendu, et pannes déjà rencontrées sur le même moteur. Guidage, en mode **Apprenti** (explications, valeur attendue cachée tant que la mesure n'est pas notée) ou **Atelier** (tout affiché directement).
 
 ## Contenu
 | Fichier | Rôle |
 |---|---|
 | `index.html` | L'application |
+| `config.js` | Adresse de la feuille Google (à remplir après l'installation Google) |
+| `dtc.js` | Codes défauts : génériques (SAE J2012), type de défaut (ISO 14229), codes constructeur relevés |
+| `app.js` | Fonctionnement de l'application |
 | `data.js` | Les guides (7 symptômes) : questions, mesures, valeurs indicatives, conclusions. À modifier pour ajouter ou corriger un guide |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Installation sur téléphone / écran tactile et fonctionnement hors connexion |
 | `Code.gs` | Partie Google (historique des diagnostics + valeurs constructeur partagées) |
@@ -20,7 +23,9 @@ Application qui guide pas à pas la recherche de panne **par symptôme**, en mod
 1. Créer une feuille Google (compte CCI), puis Extensions → Apps Script, coller `Code.gs`.
 2. Changer `CODE_PAR_DEFAUT` (code formateur), enregistrer, exécuter `initialiser` et autoriser.
 3. Déployer → Nouveau déploiement → Application Web : exécuter en tant que **Moi**, accès **Tout le monde**.
-4. Copier l'adresse `…/exec` dans l'appli : Réglages → Adresse de la feuille Google.
+4. Copier l'adresse `…/exec` dans `config.js` sur GitHub (tous les appareils la reçoivent).
+
+Un mail est envoyé au propriétaire de la feuille à chaque diagnostic enregistré.
 
 Onglets créés : **Diagnostics** (chaque diagnostic enregistré), **Valeurs** (valeurs constructeur par véhicule), **Vehicules** (liste des véhicules de l'atelier).
 

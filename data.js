@@ -695,15 +695,310 @@ window.VEHICULES_DEFAUT = [
    Clé = "cle" d'une mesure, ou id d'une conclusion (fiche véhicule).
    Une valeur saisie ensuite par un formateur dans l'appli la remplace.
    ===================================================================== */
+
+/* Évaluation automatique des mesures : seuils GÉNÉRAUX (indicatifs).
+   Une valeur constructeur avec min / max (ou noEval) les remplace.
+   bas / ok / haut / zero = index de la réponse proposée. */
+window.EVALS = {
+  d2:  {min:12.2, bas:0, ok:1},
+  d2b: {max:0.1, haut:0, ok:1},
+  d4:  {min:9.6, bas:0, ok:1},
+  d5:  {max:0.5, haut:0, ok:1},
+  d6:  {max:0.3, haut:0, ok:1},
+  d8:  {min:9, ok:0, bas:1},
+  d10: {min:9, ok:0, bas:1},
+  n3:  {min:50, ok:0, bas:1},
+  e2:  {min:2.5, bas:1, haut:1, ok:0},
+  g2:  {max:2, haut:0, ok:1},
+  g3:  {min:150, bas:1, ok:0},
+  c1:  {min:13, max:15, bas:0, haut:1, ok:2},
+  c3:  {max:0.5, haut:0, ok:1},
+  c4:  {max:50, haut:0, ok:1},
+  k2:  {zero:1, zeroIdx:2, min:11.5, bas:1, ok:0},
+  k3:  {min:11, ok:0, bas:1},
+  k5:  {min:9, ok:1, bas:2},
+  m3:  {min:4.75, max:5.25, bas:0, haut:0, ok:1},
+  x3:  {type:"can"},
+  a1:  {min:2, bas:0, ok:1}
+};
+
+window.PARC = [
+ {
+  "label": "DZ-638-XJ – Citroën C3 (I) 1.4 – KFV (TU3JP)",
+  "immat": "DZ-638-XJ",
+  "vin": "",
+  "carb": "E",
+  "moteur": "TU3JP",
+  "marque": "Citroën",
+  "modele": "C3 (I)"
+ },
+ {
+  "label": "AR-915-ZD – Peugeot 308 (I) 1.6 VTi – EP6 (5FW)",
+  "immat": "AR-915-ZD",
+  "vin": "",
+  "carb": "E",
+  "moteur": "EP6",
+  "marque": "Peugeot",
+  "modele": "308 (I)"
+ },
+ {
+  "label": "CT-028-CJ – Peugeot 308 (I) 1.6 HDi – DV6TED4 (9HZ)",
+  "immat": "CT-028-CJ",
+  "vin": "",
+  "carb": "D",
+  "moteur": "DV6TED4",
+  "marque": "Peugeot",
+  "modele": "308 (I)"
+ },
+ {
+  "label": "CT-520-AX – Peugeot 3008 Hybrid4 2.0 HDi – DW10CTED4 (RHC)",
+  "immat": "CT-520-AX",
+  "vin": "",
+  "carb": "D",
+  "moteur": "DW10CTED4",
+  "marque": "Peugeot",
+  "modele": "3008 Hybrid4"
+ },
+ {
+  "label": "DQ-375-NY – Peugeot 208 1.4 HDi – DV4C (8HR)",
+  "immat": "DQ-375-NY",
+  "vin": "",
+  "carb": "D",
+  "moteur": "DV4C",
+  "marque": "Peugeot",
+  "modele": "208"
+ },
+ {
+  "label": "FJ-254-ZL – Peugeot 208 1.2 PureTech – EB2ADT (HNP)",
+  "immat": "FJ-254-ZL",
+  "vin": "",
+  "carb": "E",
+  "moteur": "EB2ADT",
+  "marque": "Peugeot",
+  "modele": "208"
+ },
+ {
+  "label": "BV-475-TY – Peugeot 206 2.0 HDi – DW10TD (RHY)",
+  "immat": "BV-475-TY",
+  "vin": "",
+  "carb": "D",
+  "moteur": "DW10TD",
+  "marque": "Peugeot",
+  "modele": "206"
+ },
+ {
+  "label": "BD-910-XW – Peugeot 207 1.4 HDi – DV4C (8HR)",
+  "immat": "BD-910-XW",
+  "vin": "VF3WA8HZCAE077839",
+  "carb": "D",
+  "moteur": "DV4TD",
+  "marque": "Peugeot",
+  "modele": "207"
+ },
+ {
+  "label": "sans immat. – Peugeot 508 SW (R8) 1.6 PureTech 225 – EP6FADTX (5GG)",
+  "immat": "",
+  "vin": "VR3F45GGRJY071969",
+  "carb": "E",
+  "moteur": "EP6FADTX",
+  "marque": "Peugeot",
+  "modele": "508 SW (R8)"
+ },
+ {
+  "label": "AY-848-HZ – Peugeot 307 2.0 HDi – DW10TD (RHY)",
+  "immat": "AY-848-HZ",
+  "vin": "",
+  "carb": "D",
+  "moteur": "DW10TD",
+  "marque": "Peugeot",
+  "modele": "307"
+ },
+ {
+  "label": "DL-792-JJ – Peugeot 206 1.4 – TU3JP (KFW)",
+  "immat": "DL-792-JJ",
+  "vin": "",
+  "carb": "E",
+  "moteur": "TU3JP",
+  "marque": "Peugeot",
+  "modele": "206"
+ },
+ {
+  "label": "BX-328-ST – Ford Focus (II) 1.6 TDCi – G8DE",
+  "immat": "BX-328-ST",
+  "vin": "",
+  "carb": "D",
+  "moteur": "G8DE",
+  "marque": "Ford",
+  "modele": "Focus (II)"
+ },
+ {
+  "label": "2455 XR 49 – Renault Clio II 1.4 – E7J 780",
+  "immat": "2455 XR 49",
+  "vin": "",
+  "carb": "E",
+  "moteur": "E7J",
+  "marque": "Renault",
+  "modele": "Clio II"
+ },
+ {
+  "label": "ER-160-HY – Renault Clio II 1.2 – D7F 720",
+  "immat": "ER-160-HY",
+  "vin": "",
+  "carb": "E",
+  "moteur": "D7F",
+  "marque": "Renault",
+  "modele": "Clio II"
+ },
+ {
+  "label": "AE-341-CK – Renault Clio II 1.5 dCi – K9K 714",
+  "immat": "AE-341-CK",
+  "vin": "",
+  "carb": "D",
+  "moteur": "K9K",
+  "marque": "Renault",
+  "modele": "Clio II"
+ },
+ {
+  "label": "EY-894-DP – Renault Mégane IV 1.3 TCe 140 – H5H 450",
+  "immat": "EY-894-DP",
+  "vin": "",
+  "carb": "E",
+  "moteur": "H5H",
+  "marque": "Renault",
+  "modele": "Mégane IV"
+ },
+ {
+  "label": "1893 TV 85 – Renault Clio I 1.2 – E7F 700",
+  "immat": "1893 TV 85",
+  "vin": "",
+  "carb": "E",
+  "moteur": "E7F",
+  "marque": "Renault",
+  "modele": "Clio I"
+ },
+ {
+  "label": "BH-952-DT – Renault Clio II 1.2 – D7F 720",
+  "immat": "BH-952-DT",
+  "vin": "",
+  "carb": "E",
+  "moteur": "D7F",
+  "marque": "Renault",
+  "modele": "Clio II"
+ },
+ {
+  "label": "8116 WA 49 – Renault Clio I 1.4 – E7J 754",
+  "immat": "8116 WA 49",
+  "vin": "",
+  "carb": "E",
+  "moteur": "E7J",
+  "marque": "Renault",
+  "modele": "Clio I"
+ },
+ {
+  "label": "DD-938-KS – Citroën C3 (II) 1.4 HDi – DV4C (8HR)",
+  "immat": "DD-938-KS",
+  "vin": "",
+  "carb": "D",
+  "moteur": "DV4C",
+  "marque": "Citroën",
+  "modele": "C3 (II)"
+ },
+ {
+  "label": "EG-983-HQ – Renault Clio IV 0.9 TCe 90 – H4Bt 400",
+  "immat": "EG-983-HQ",
+  "vin": "",
+  "carb": "E",
+  "moteur": "H4Bt",
+  "marque": "Renault",
+  "modele": "Clio IV"
+ },
+ {
+  "label": "FC-055-QY – Dacia Logan 1.4 – K7J 710",
+  "immat": "FC-055-QY",
+  "vin": "",
+  "carb": "E",
+  "moteur": "K7J",
+  "marque": "Dacia",
+  "modele": "Logan"
+ },
+ {
+  "label": "8415 ZF 49 – Renault Twingo (I) 1.2 – D7F 702",
+  "immat": "8415 ZF 49",
+  "vin": "",
+  "carb": "E",
+  "moteur": "D7F",
+  "marque": "Renault",
+  "modele": "Twingo (I)"
+ },
+ {
+  "label": "6228 ZW 49 – Renault Modus 1.4 16V – K4J 770",
+  "immat": "6228 ZW 49",
+  "vin": "VF1JP0J0535105367",
+  "carb": "E",
+  "moteur": "K4J",
+  "marque": "Renault",
+  "modele": "Modus"
+ },
+ {
+  "label": "DK-312-MD – Renault Clio IV 1.5 dCi 75 – K9K 612",
+  "immat": "DK-312-MD",
+  "vin": "",
+  "carb": "D",
+  "moteur": "K9K",
+  "marque": "Renault",
+  "modele": "Clio IV"
+ },
+ {
+  "label": "EL-875-ML – Citroën Xsara 1.8 – LFX (XU7JB)",
+  "immat": "EL-875-ML",
+  "vin": "",
+  "carb": "E",
+  "moteur": "XU7JB",
+  "marque": "Citroën",
+  "modele": "Xsara"
+ },
+ {
+  "label": "sans immat. – Nissan Qashqai (J12) 1.3 DIG-T mild hybrid 12 V – HR13DDT",
+  "immat": "",
+  "vin": "SJNTAAJ12U1990412",
+  "carb": "E",
+  "moteur": "HR13DDT",
+  "marque": "Nissan",
+  "modele": "Qashqai (J12)"
+ },
+ {
+  "label": "DZ-134-EL – Toyota Yaris (II) 1.0 VVT-i – 1KR-FE",
+  "immat": "DZ-134-EL",
+  "vin": "VNKKG96370A012383",
+  "carb": "E",
+  "moteur": "1KR-FE",
+  "marque": "Toyota",
+  "modele": "Yaris (II)"
+ },
+ {
+  "label": "GE-837-TH – Ford Puma (II) 1.0 EcoBoost Flexifuel 125 – B7JG",
+  "immat": "GE-837-TH",
+  "vin": "WF02XXERK2ME19813",
+  "carb": "E",
+  "moteur": "B7JG",
+  "marque": "Ford",
+  "modele": "Puma (II)"
+ }
+];
+
 window.VALEURS_DEFAUT = {
   "EY-894-DP – Renault Mégane IV 1.3 TCe 140 – H5H 450": {
     bat_repos: {
+      min: 12.55,
       valeur: "Supérieure à 12,55 V (paramètre PR120 « tension batterie 12 V à vide » au diag)",
       source: "Dialogys – MD batterie 12V, contrôle fonctionnel global (E000_010_001_O)", maj: "2026-12-06" },
     tension_charge: {
+      min: 13.5,
+      max: 14.5,
       valeur: "13,5 à 14,5 V, après avoir forcé la consigne alternateur à 14 V au diag (commande SC090, contrôle PR1317)",
       source: "Dialogys – MD alternateur, contrôle fonctionnel global (E000_010_002_O)", maj: "2026-12-06" },
     pression_ess: {
+      noEval: true,
       valeur: "4,5 bar constante, moteur tournant (manomètre Mot.1311-01 + raccords Mot.1987 sur l'arrivée de la rampe)",
       source: "Dialogys – MR « Pression de carburant : contrôle » (RPR-000122264)", maj: "2026-12-06" },
     res_injecteur_ess: {
@@ -726,20 +1021,26 @@ window.VALEURS_DEFAUT = {
   },
   "sans immat. – Peugeot 508 SW (R8) 1.6 PureTech 225 – EP6FADTX (5GG)": {
     "bat_repos": {
+      min: 12.4,
           "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
           "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules PEUGEOT (E3B70104P0)",
           "maj": "2026-12-06"
       },
     pression_ess: {
+      min: 4.5,
+      max: 5.5,
       valeur: "Pression carburant (basse pression) : 5 ± 0,5 bar – moteur EP injection directe (PureTech)",
       source: "ServiceBox – Valeurs de contrôle et de réglage : moteur EP injection directe (B1BB017QP0)", maj: "2026-12-06" },
     tension_charge: {
+      noEval: true,
       valeur: "Alternateur piloté « Volt Control » : la tension varie normalement. Tension stabilisée 12,85 ± 0,25 V ; tension de charge (lestage, décélération) 14,55 ± 0,65 V ; délestage 12,3 V. Pour contrôler la charge : allumer les feux de croisement, la tension mini pilotée passe alors à 14,1 V. Une tension de 12,8 V en roulage stabilisé n'est PAS une panne.",
       source: "ServiceBox – Fonctionnement : gestion de l'alternateur piloté « Volt Control » (D4EA09R5P0)", maj: "2026-12-06" },
     chute_bplus: {
+      max: 0.3,
       valeur: "Moins de 300 mV (0,3 V) entre la borne vissée de l'alternateur et la cosse + batterie, moteur tournant, feux de détresse et dégivrage de lunette arrière activés. Ne pas contrôler un câble de puissance à l'ohmmètre.",
       source: "ServiceBox – Généralités : décharge de la batterie de servitude (D6AA017PP0)", maj: "2026-12-06" },
     courant_fuite: {
+      max: 25,
       valeur: "Seuil de défaut : 20 mA (batterie L2, 60 Ah) ou 25 mA (L2 EF 70 Ah / L2 EFR 60 Ah). Ampèremètre en série (calibre 10 A DC) branché avec une batterie annexe pour ne pas couper l'alimentation ; contact coupé, clé ou badge à plus de 4 m ; attendre 5 min (35 min si le courant reste élevé). Penser d'abord aux fusibles du frein de parking électrique et de l'ESP.",
       source: "ServiceBox – Généralités : décharge de la batterie de servitude (D6AA017PP0)", maj: "2026-12-06" },
     f_e_meca: {
@@ -748,16 +1049,20 @@ window.VALEURS_DEFAUT = {
   },
   "FJ-254-ZL – Peugeot 208 1.2 PureTech – EB2ADT (HNP)": {
     "bat_repos": {
+      min: 12.4,
           "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
           "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules PEUGEOT (E3B70104P0)",
           "maj": "2026-12-06"
       },
       "pression_ess": {
+      min: 4.8,
+      max: 5.2,
           "valeur": "Pression du circuit carburant : 5 ± 0,2 bar",
           "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur EB injection directe (B1BB01CNP0)",
           "maj": "2026-12-06"
       },
       "tension_charge": {
+      min: 13,
           "valeur": "Contrôle préliminaire constructeur : moteur tournant avec un consommateur électrique activé, la tension doit être supérieure à 13 V (alternateur piloté). Codes liés : P0562 16 tension trop basse, P0563 17 tension trop élevée, P13BE 01 régulation de tension, P065A 07 alternateur piloté.",
           "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
           "maj": "2026-12-06"
@@ -825,6 +1130,7 @@ window.VALEURS_DEFAUT = {
   },
   "BD-910-XW – Peugeot 207 1.4 HDi – DV4C (8HR)": {
       "bat_repos": {
+      min: 12.4,
           "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
           "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules PEUGEOT (E3B70104P0)",
           "maj": "2026-12-06"
@@ -842,6 +1148,7 @@ window.VALEURS_DEFAUT = {
   },
   "DD-938-KS – Citroën C3 (II) 1.4 HDi – DV4C (8HR)": {
       "bat_repos": {
+      min: 12.4,
           "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
           "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules CITROËN (E3B70103P0)",
           "maj": "2026-12-06"
