@@ -1,4 +1,4 @@
-# Guide de diagnostic – Atelier mécanique
+# Guide de diagnostic
 
 Application de **diagnostic assisté** : immatriculation ou VIN → effet client → codes défauts → contrôles guidés avec saisie obligatoire des mesures, comparaison aux valeurs constructeur, compte rendu, et pannes déjà rencontrées sur le même moteur. Guidage, en mode **Apprenti** (explications, valeur attendue cachée tant que la mesure n'est pas notée) ou **Atelier** (tout affiché directement).
 
@@ -21,7 +21,7 @@ Application de **diagnostic assisté** : immatriculation ou VIN → effet client
 
 ## 2. Partie Google
 1. Créer une feuille Google (compte CCI), puis Extensions → Apps Script, coller `Code.gs`.
-2. Changer `CODE_PAR_DEFAUT` (code formateur), enregistrer, exécuter `initialiser` et autoriser.
+2. Changer `CODE_PAR_DEFAUT` (code administrateur), enregistrer, exécuter `initialiser` et autoriser.
 3. Déployer → Nouveau déploiement → Application Web : exécuter en tant que **Moi**, accès **Tout le monde**.
 4. Copier l'adresse `…/exec` dans `config.js` sur GitHub (tous les appareils la reçoivent).
 
@@ -30,7 +30,7 @@ Un mail est envoyé au propriétaire de la feuille à chaque diagnostic enregist
 Onglets créés : **Diagnostics** (chaque diagnostic enregistré), **Valeurs** (valeurs constructeur par véhicule), **Vehicules** (liste des véhicules de l'atelier).
 
 ## 3. Valeurs constructeur
-Onglet « Valeurs » de l'appli (code formateur) : pour chaque véhicule, saisir la valeur relevée dans ServiceBox, Dialogys ou Autodata. Elle s'affiche alors **en vert** dans le guide pour ce véhicule ; sinon c'est la valeur indicative générale **en orange** (proposition, à confirmer).
+Onglet « Valeurs » de l'appli (code administrateur) : pour chaque véhicule, saisir la valeur relevée dans ServiceBox, Dialogys ou Autodata. Elle s'affiche alors **en vert** dans le guide pour ce véhicule ; sinon c'est la valeur indicative générale **en orange** (proposition, à confirmer).
 
 ## Mise à jour
 Après modification d'un fichier, changer `guide-diag-v1` en `v2` dans `sw.js` pour que les appareils récupèrent la nouvelle version.
