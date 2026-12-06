@@ -45,6 +45,19 @@ async function synchroniser(silencieux){
   LS.set("historique",historique);
 }
 
+/* ===================== Demandes d'information à l'administrateur ===================== */
+let demandesEnvoyees = LS.get("demandes", {});
+async function demander(type, element, detail){
+  if(!diag || !diag.vehicule) return;
+  const v = diag.vehicule;
+  const cle = [type, element, v.moteur||v.label].join("|");
+  if(demandesEnvoyees[cle]) return;
+  demandesEnvoyees[cle] = Date.now(); LS.set("demandes", demandesEnvoyees);
+  const d = { action:"demande", type, element, detail:detail||"", vehicule:v.label, immat:v.immat||"", vin:v.vin||"", moteur:v.moteur||"", technicien:cfg.nom||"" };
+  if(!cfg.url) return;
+  try{ await apiPost(d); }catch(e){ delete demandesEnvoyees[cle]; LS.set("demandes", demandesEnvoyees); }
+}
+
 /* ===================== Navigation ===================== */
 let ecranCourant="accueil";
 function aller(e){
@@ -221,6 +234,8 @@ function demarrer(arbreId, etapeId, origine){
 function ecranAnalyse(){
   const v = diag.vehicule, dv = dejaVu();
   const sym = window.ARBRES.find(a=>a.id===diag.symptome);
+  diag.codes.forEach(c=>{ const r=window.dtcLire(c,v.label,codesPerso[v.label]); if(!r.libelle) demander("code", c, "Libellé inconnu. "+r.famille.systeme+" – "+r.famille.nature); });
+  if(v.horsParc) demander("vehicule", v.moteur?"véhicule hors parc":"code moteur manquant", [v.marque,v.modele,v.annee].filter(Boolean).join(" ")+(v.carb?" – "+(v.carb==="D"?"diesel":"essence"):""));
   $("app").innerHTML = `
     <div class="fil">${esc(v.label)}</div>
     <h2>Déjà rencontré sur ce moteur</h2>
@@ -290,6 +305,8 @@ function ecranEtape(){
   if(e.fin) return ecranFin(e, id);
   const apprenti = cfg.mode!=="atelier", m=e.mesure;
   const deja = diag.reponses.find(r=>r.etape===id)||{};
+  const manque = m && !valeurPour(diag.vehicule.label, m.cle);
+  if(manque) demander("valeur", m.cle, e.q+" – valeur indicative actuelle : "+m.indicatif);
   $("app").innerHTML = `
     <div class="fil">${esc(diag.vehicule.label)} · ${esc(a.titre)} · étape ${diag.pile.length}</div>
     <div class="carte">
@@ -302,7 +319,8 @@ function ecranEtape(){
         <label class="champ" for="valMes"><b>Ta mesure ou ta lecture de paramètre (obligatoire)</b></label>
         <div class="mesure"><input id="valMes" inputmode="decimal" value="${esc(deja.valeur||"")}" placeholder="Valeur trouvée"><span class="u">${esc(m.unite)}</span></div>
         <div id="zoneVal">${(!apprenti||deja.valeur)?blocValeur(m):`<p class="petitxt">La valeur attendue s'affiche quand tu as noté ta mesure.</p>`}</div>
-        <div id="zoneEval"></div>`:""}
+        <div id="zoneEval"></div>
+        ${manque?`<p class="petitxt">Pas encore de valeur constructeur pour ce véhicule : une demande a été envoyée à l'administrateur.</p>`:""}`:""}
       <label class="champ" for="constat">${m?"Remarque (facultatif)":"Ce que tu constates (conseillé)"}</label>
       <input id="constat" value="${esc(deja.constat||"")}" placeholder="${m?"ex. mesuré au connecteur C1 voie 3":"ex. voyants faibles, clac au démarreur…"}">
     </div>

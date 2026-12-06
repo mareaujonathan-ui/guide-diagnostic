@@ -440,7 +440,7 @@ window.dtcLire = function(code, vehicule, extra){
   const perso = (extra||{})[code] || (extra||{})[base];
   let veh = window.DTC_VEH[vehicule];
   if(!veh){ const pv=(window.PARC||[]).find(p=>p.label===vehicule); const m = pv ? pv.moteur : ((vehicule||"").split(" – ").pop()||"").toUpperCase(); veh = (window.DTC_MOTEUR||{})[m]; }
-  if(perso){ r.libelle = perso.libelle; r.source = perso.source || "Saisi par un formateur"; }
+  if(perso){ r.libelle = perso.libelle; r.source = perso.source || "Saisi par l'administrateur"; }
   else if(veh && veh.codes[code]){ r.libelle = veh.codes[code]; r.source = veh.source; }
   else if(veh && Object.keys(veh.codes).some(k=>k.startsWith(base))){
     const vars = Object.keys(veh.codes).filter(k=>k.startsWith(base));
