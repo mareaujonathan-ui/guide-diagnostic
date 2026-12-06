@@ -134,7 +134,7 @@ function ecranAccueil(){
     b.ident = $("ident").value; LS.set("brouillon",b);
     const p = trouverVehicule(b.ident);
     if(p){
-      $("vehInfo").innerHTML = `<div class="info i-officiel"><b>${p.ajoute?"Véhicule déjà enregistré":"Véhicule du parc"}</b>${esc(p.label)}<div class="petitxt">Moteur ${esc(p.moteur)} · ${p.carb==="D"?"diesel":"essence"}${p.vin?" · VIN "+esc(p.vin):""}</div></div>`;
+      $("vehInfo").innerHTML = `<div class="info i-officiel"><b>${p.ajoute?"Véhicule déjà enregistré":"Véhicule reconnu"}</b>${esc(p.label)}<div class="petitxt">Moteur ${esc(p.moteur)} · ${p.carb==="D"?"diesel":"essence"}${p.vin?" · VIN "+esc(p.vin):""}</div></div>`;
     } else if(norm(b.ident).length>=4 || b.manuel){
       const estVin = norm(b.ident).length===17;
       $("vehInfo").innerHTML = `<div class="info i-indic"><b>Véhicule non reconnu : saisie à la main</b>Plaque étrangère, VIN refusé, véhicule client… Remplis ce que tu sais : le véhicule sera enregistré pour tout le monde, et ses pannes seront retrouvées pour le même code moteur.</div>
@@ -435,9 +435,9 @@ function toutesLesMesures(){
 }
 function ecranValeurs(){
   if(!formateurOK){
-    $("app").innerHTML = `<h2>Espace formateurs</h2>
-      <div class="carte"><p>Saisie des valeurs constructeur et des libellés de codes défauts relevés dans ServiceBox, Dialogys ou Autodata.</p>
-      <label class="champ" for="code">Code formateur</label><input id="code" type="password" autocomplete="off">
+    $("app").innerHTML = `<h2>Espace administrateur</h2>
+      <div class="carte"><p>Réservé à l'administrateur : saisie des valeurs constructeur et des libellés de codes défauts.</p>
+      <label class="champ" for="code">Code administrateur</label><input id="code" type="password" autocomplete="off">
       <button class="btn vert" id="ok" style="margin-top:12px">Entrer</button>
       ${cfg.url?"":`<p class="petitxt">Feuille Google non reliée (Réglages) : les saisies resteront sur cet appareil.</p>`}</div>`;
     $("ok").onclick=async()=>{
@@ -451,7 +451,7 @@ function ecranValeurs(){
   const vv = Object.assign({}, (window.VALEURS_DEFAUT||{})[vSel]||{}, valeurs[vSel]||{});
   const cp = codesPerso[vSel]||{};
   const SRC=["ServiceBox","Dialogys","Autodata","Mesure sur véhicule sain"];
-  $("app").innerHTML = `<h2>Espace formateurs</h2>
+  $("app").innerHTML = `<h2>Espace administrateur</h2>
     <div class="carte"><label class="champ" style="margin-top:0" for="selVV">Véhicule</label>
       <select id="selVV">${parc.map(p=>`<option ${p.label===vSel?"selected":""}>${esc(p.label)}</option>`).join("")}</select></div>
     <h3>Codes défauts constructeur de ce véhicule</h3>
@@ -474,13 +474,13 @@ function ecranValeurs(){
     const c=window.dtcNormaliser($("nCode").value)[0], lib=$("nLib").value.trim(), src=$("nSrc").value;
     if(!c||!lib){ toast("Code ou libellé manquant"); return; }
     (codesPerso[vSel]=codesPerso[vSel]||{})[c]={libelle:lib,source:src}; LS.set("codesPerso",codesPerso);
-    if(cfg.url){ try{ const r=await apiPost({action:"code",code:codeFormateur,vehicule:vSel,dtc:c,libelle:lib,source:src}); toast(r&&r.ok?"Code partagé":"Refusé : code formateur"); }catch(e){ toast("Gardé sur l'appareil"); } } else toast("Gardé sur cet appareil");
+    if(cfg.url){ try{ const r=await apiPost({action:"code",code:codeFormateur,vehicule:vSel,dtc:c,libelle:lib,source:src}); toast(r&&r.ok?"Code partagé":"Refusé : code administrateur"); }catch(e){ toast("Gardé sur l'appareil"); } } else toast("Gardé sur cet appareil");
     ecranValeurs();
   };
   document.querySelectorAll(".sav").forEach(b=>b.onclick=async()=>{
     const cle=b.dataset.cle, valeur=document.querySelector(`.vIn[data-cle="${cle}"]`).value.trim(), source=document.querySelector(`.sIn[data-cle="${cle}"]`).value;
     (valeurs[vSel]=valeurs[vSel]||{})[cle]={valeur,source,maj:new Date().toISOString()}; LS.set("valeurs",valeurs);
-    if(cfg.url){ try{ const r=await apiPost({action:"valeur",code:codeFormateur,vehicule:vSel,cle,valeur,source}); toast(r&&r.ok?"Valeur partagée":"Refusé : code formateur"); }catch(e){ toast("Gardée sur l'appareil"); } } else toast("Gardée sur cet appareil");
+    if(cfg.url){ try{ const r=await apiPost({action:"valeur",code:codeFormateur,vehicule:vSel,cle,valeur,source}); toast(r&&r.ok?"Valeur partagée":"Refusé : code administrateur"); }catch(e){ toast("Gardée sur l'appareil"); } } else toast("Gardée sur cet appareil");
   });
 }
 
@@ -494,7 +494,7 @@ function ecranReglages(){
       <button class="btn vert" id="sav">Enregistrer et synchroniser</button>
     </div>
     <div class="carte"><h3 style="margin-top:0">Codes défauts</h3>
-      <p class="petitxt">Codes génériques (P0…, P2…, U0…) : libellés normalisés SAE J2012 / ISO 15031-6, valables pour toutes les marques. Type de défaut (2 caractères après le code) : norme ISO 14229. Codes constructeur (P1…, B1…, U1…) : seulement ceux relevés dans la doc officielle ou saisis par un formateur ; sinon, lire le libellé à la valise.</p></div>
+      <p class="petitxt">Codes génériques (P0…, P2…, U0…) : libellés normalisés SAE J2012 / ISO 15031-6, valables pour toutes les marques. Type de défaut (2 caractères après le code) : norme ISO 14229. Codes constructeur (P1…, B1…, U1…) : seulement ceux relevés dans la doc officielle ou saisis par l'administrateur ; sinon, lire le libellé à la valise.</p></div>
     <div class="carte"><h3 style="margin-top:0">À venir</h3>
       <p class="petitxt">Lecture en direct par prise OBD (boîtier Bluetooth ELM327 compatible BLE, Chrome sur Android) : codes et paramètres OBD normalisés uniquement.</p></div>`;
   $("sav").onclick=async()=>{ cfg.url=$("url").value.trim(); enregistrerCfg(); await synchroniser(false); };
