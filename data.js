@@ -193,38 +193,7 @@ window.ARBRES = [
       q: "Contact mis : entend-on la pompe à carburant fonctionner 2 à 3 secondes ?",
       pourquoi: "À la mise du contact, le calculateur fait tourner la pompe quelques secondes pour mettre le circuit en pression.",
       outil: "Écoute (trappe de réservoir ouverte si besoin)",
-      rep: [["Oui", "e2"], ["Non", "e1b"]]
-    },
-    e1b: {
-      q: "Fusible de la pompe à carburant, contact mis : mesurer la tension EN SORTIE d'emplacement du fusible (côté pompe), pas seulement sur les points de test du dessus.",
-      pourquoi: "Sur les deux points de test du dessus, on peut trouver 12 V alors que le fusible ne laisse rien passer (patte coupée, mauvais contact dans l'emplacement). Seule la tension en sortie d'emplacement prouve que le courant passe vers la pompe.",
-      outil: "Multimètre (pointe fine), schéma du boîtier fusibles",
-      mesure: { cle: "u_fusible_pompe", unite: "V", indicatif: "Tension batterie (environ 12 V) en sortie d'emplacement, contact mis" },
-      doc: "Repère et calibre du fusible de pompe : schéma électrique / boîtier fusibles (ServiceBox, Dialogys, Autodata)",
-      rep: [["Tension batterie en sortie", "e1c"], ["0 V en sortie, mais 12 V en entrée", "f_e_fusible"], ["0 V partout (entrée et sortie)", "f_e_alim_fus"]]
-    },
-    e1c: {
-      q: "Relais de la pompe : à la mise du contact (ou en test actionneur), mesurer la tension sur la borne de commande du relais (côté calculateur).",
-      pourquoi: "Le calculateur commande le relais en mettant sa bobine à la masse quelques secondes. Commande active : la borne tombe vers 0 V. Si elle reste à 12 V, le calculateur ne commande pas (ou le fil de commande est coupé).",
-      outil: "Multimètre ou lampe témoin, test actionneur au diag",
-      mesure: { cle: "u_cmd_relais_pompe", unite: "V", indicatif: "Commande active : moins de 1 V ; repos : environ 12 V" },
-      doc: "Brochage du relais de pompe et de sa commande calculateur : schéma électrique constructeur",
-      rep: [["Commande présente (passe vers 0 V)", "e1d"], ["Pas de commande (reste à 12 V)", "f_e_cmd_relais"]]
-    },
-    e1d: {
-      q: "Connecteur de la pompe BRANCHÉ, contact mis (pendant les 2 à 3 secondes) ou en test actionneur : mesurer la tension entre le + et le − de la pompe.",
-      pourquoi: "On mesure sous charge. Toute la tension arrive mais la pompe ne tourne pas : la pompe est HS. Rien n'arrive : le relais ou le fil entre le relais et la pompe est en cause.",
-      outil: "Multimètre (piquer à l'arrière du connecteur), accès sous la banquette ou par la trappe",
-      mesure: { cle: "u_pompe", unite: "V", indicatif: "Proche de la tension batterie (perte totale < 0,5 V)" },
-      doc: "Brochage du connecteur de pompe : schéma électrique constructeur",
-      rep: [["Tension batterie présente", "e1e"], ["Tension absente ou très faible", "f_e_relais_fil"]]
-    },
-    e1e: {
-      q: "Pompe commandée : mesurer la chute de tension entre la masse de la pompe (borne − du connecteur) et la borne − de la batterie.",
-      pourquoi: "Une masse oxydée ou desserrée « vole » de la tension : la pompe ne tourne pas alors que le + est bon.",
-      outil: "Multimètre",
-      mesure: { cle: "chute_masse_pompe", unite: "V", indicatif: "Moins de 0,2 V" },
-      rep: [["Masse correcte (chute faible)", "f_e_pompe"], ["Chute trop élevée", "f_e_masse_pompe"]]
+      rep: [["Oui", "e2"], ["Non", "f_e_pompe"]]
     },
     e2: {
       q: "Contrôler la pression de carburant (ou la lire au diag sur injection directe).",
@@ -240,68 +209,15 @@ window.ARBRES = [
       pourquoi: "Sans étincelle, le mélange ne s'enflamme pas. Le contrôle se fait avec un éclateur ou à l'oscilloscope sur la commande de bobine.",
       outil: "Éclateur / bougie témoin, ou oscilloscope",
       secu: "Débrancher les injecteurs pendant l'essai. Ne jamais faire fonctionner une bobine sans masse côté haute tension (risque de détruire bobine et calculateur).",
-      rep: [["Oui, étincelle", "e4"], ["Non", "ea0"]]
+      rep: [["Oui, étincelle", "e4"], ["Non", "f_e_allumage"]]
     },
     e4: {
       q: "Les injecteurs sont-ils commandés pendant le lancement ?",
       pourquoi: "L'injecteur reçoit le + (souvent par relais) et le calculateur le commande par la masse. Une lampe témoin (noid) ou l'oscilloscope montre les impulsions.",
       outil: "Lampe témoin d'injecteur ou oscilloscope",
-      rep: [["Oui, commandés", "f_e_meca"], ["Non", "ei1"]]
-    },
-    /* ---- Allumage : pas d'étincelle ---- */
-    ea0: {
-      q: "Pas d'étincelle sur TOUS les cylindres, ou sur un seul ?",
-      pourquoi: "Tous les cylindres : la cause est commune (alimentation des bobines, commande du calculateur, information régime). Un seul : c'est la bobine, la bougie ou le fil de ce cylindre.",
-      outil: "Éclateur sur chaque cylindre",
-      rep: [["Sur tous les cylindres", "ea1"], ["Sur un seul cylindre", "f_e_bobine_seule"]]
-    },
-    ea1: {
-      q: "Contact mis, connecteur de bobine BRANCHÉ : mesurer l'alimentation + 12 V de la bobine (entre le + et la masse batterie).",
-      pourquoi: "Les bobines sont alimentées en + 12 V après contact par un fusible ou un relais. Sans ce +, aucune bobine ne peut produire d'étincelle.",
-      outil: "Multimètre (piquer à l'arrière du connecteur)",
-      mesure: { cle: "u_alim_bobine", unite: "V", indicatif: "Tension batterie (environ 12 V) contact mis" },
-      doc: "Brochage des bobines et fusible / relais d'alimentation : schéma électrique constructeur",
-      rep: [["Alimentation correcte", "ea2"], ["Alimentation absente ou faible", "f_e_alim_bobine"]]
-    },
-    ea2: {
-      q: "Masse de la bobine : mesurer la chute de tension entre la borne de masse de la bobine et la borne − de la batterie, pendant le lancement.",
-      pourquoi: "Une masse moteur ou bobine mauvaise empêche la bobine de fonctionner même avec un + correct.",
-      outil: "Multimètre",
-      mesure: { cle: "chute_masse_bobine", unite: "V", indicatif: "Moins de 0,2 V" },
-      rep: [["Masse correcte", "ea3"], ["Chute trop élevée", "f_e_masse_bobine"]]
-    },
-    ea3: {
-      q: "Pendant le lancement, le calculateur envoie-t-il la commande des bobines (impulsions) ?",
-      pourquoi: "Bobine à 2 fils : le calculateur commande par la masse (impulsions vers 0 V). Bobine crayon à 3 ou 4 fils (module de puissance intégré) : il envoie un petit signal 0-5 V. Sans commande, la bobine ne déclenche pas d'étincelle.",
-      outil: "Oscilloscope, ou lampe à LED / lampe témoin de commande",
-      doc: "Type de bobine et broche de commande : schéma électrique constructeur",
-      rep: [["Oui, commande présente", "f_e_allumage"], ["Non, pas de commande", "f_e_cmd_bobine"]]
-    },
-    /* ---- Injecteurs non commandés ---- */
-    ei1: {
-      q: "Contact mis : mesurer le + 12 V au connecteur d'un injecteur (connecteur branché).",
-      pourquoi: "En injection indirecte, l'injecteur reçoit un + 12 V par relais et le calculateur le commande par la masse. En injection directe essence (ex. PureTech), il n'y a pas de + permanent : le calculateur pilote l'injecteur en haute tension (plusieurs dizaines de volts). Dans ce cas, ne pas chercher le 12 V : passer à la résistance.",
-      outil: "Multimètre",
-      secu: "Injection directe : tension de pilotage élevée, ne pas piquer les fils pendant le lancement.",
-      mesure: { cle: "u_alim_injecteur", unite: "V", indicatif: "Injection indirecte : tension batterie contact mis. Injection directe : pas de + permanent (normal)" },
-      doc: "Brochage des injecteurs et relais / fusible d'injection : schéma électrique constructeur",
-      rep: [["+ 12 V présent", "ei2"], ["+ 12 V absent (injection indirecte)", "f_e_alim_inj"], ["Injection directe (pas de + permanent, normal)", "ei2"]]
-    },
-    ei2: {
-      q: "Batterie débranchée, connecteur débranché : mesurer la résistance de l'injecteur.",
-      pourquoi: "Bobinage coupé (résistance infinie) ou en court-circuit (presque 0 Ω) : l'injecteur ne s'ouvre pas, et un court-circuit peut empêcher le calculateur de commander les autres.",
-      outil: "Multimètre (ohmmètre)",
-      mesure: { cle: "res_injecteur_ess", unite: "Ω", indicatif: "Haute impédance : souvent 12 à 16 Ω. Basse impédance / injection directe : souvent 1 à 3 Ω (valeur constructeur à vérifier)" },
-      doc: "Résistance des injecteurs : doc constructeur",
-      rep: [["Résistance correcte", "ei3"], ["Résistance hors tolérance (infinie, presque 0 ou trop différente)", "f_e_injecteur_hs"]]
-    },
-    ei3: {
-      q: "Batterie débranchée : mesurer la continuité du fil de commande entre le connecteur de l'injecteur et le calculateur (ou la boîte à pannes).",
-      pourquoi: "Un fil de commande coupé (ou un fusible de boîte à pannes retiré) empêche la commande d'arriver à l'injecteur.",
-      outil: "Multimètre (ohmmètre), boîte à pannes si présente",
-      mesure: { cle: "res_fil_cmd_inj", unite: "Ω", indicatif: "Moins de 1 Ω (infini = fil coupé)" },
-      doc: "Broche du calculateur pour chaque injecteur : schéma électrique constructeur",
-      rep: [["Continuité correcte", "f_e_injecteurs"], ["Fil coupé ou résistant", "f_e_fil_cmd_inj"]]
+      mesure: { cle: "res_injecteur_ess", unite: "Ω", indicatif: "Résistance injecteur essence : souvent 12 à 16 Ω (haute impédance)" },
+      doc: "Résistance et brochage des injecteurs : doc constructeur",
+      rep: [["Oui, commandés", "f_e_meca"], ["Non", "f_e_injecteurs"]]
     },
     /* ---- Diesel ---- */
     g1: {
@@ -331,25 +247,7 @@ window.ARBRES = [
       q: "Contrôler le circuit basse pression : gazole présent, circuit amorcé, pas de bulles (tuyau transparent), filtre en bon état, pompe de gavage / électrique.",
       pourquoi: "La pompe haute pression ne peut pas monter en pression si elle est mal alimentée (prise d'air, filtre colmaté, réservoir vide, gazole figé par le froid).",
       outil: "Tuyau transparent, dépressiomètre / manomètre BP",
-      mesure: { cle: "depression_bp", unite: "mbar", indicatif: "Dépression d'aspiration souvent entre 100 et 300 mbar (moins = prise d'air, plus = restriction / filtre colmaté) – valeur constructeur à vérifier" },
-      doc: "Dépression / pression du circuit basse pression : ServiceBox / Dialogys / Autodata",
-      rep: [["Problème sur la basse pression", "f_g_bp"], ["Basse pression correcte", "g5"]]
-    },
-    g5: {
-      q: "Régulateur de débit (ou de pression) de la pompe haute pression : contact mis, mesurer son alimentation + 12 V au connecteur branché.",
-      pourquoi: "Le régulateur reçoit un + 12 V et le calculateur le commande par la masse (signal RCO). Sans alimentation, il reste dans une position qui empêche la montée en pression : le moteur ne démarre pas.",
-      outil: "Multimètre, boîte à pannes si présente",
-      mesure: { cle: "u_alim_regul", unite: "V", indicatif: "Tension batterie contact mis" },
-      doc: "Brochage du régulateur de débit et broches calculateur : schéma électrique constructeur",
-      rep: [["Alimentation correcte", "g6"], ["Alimentation absente", "f_g_alim_regul"]]
-    },
-    g6: {
-      q: "Batterie débranchée, connecteur débranché : mesurer la résistance du régulateur de débit, puis la continuité de son fil de commande jusqu'au calculateur.",
-      pourquoi: "Bobinage coupé ou fil de commande coupé : le calculateur ne peut plus doser la haute pression (codes défauts du régulateur en général).",
-      outil: "Multimètre (ohmmètre)",
-      mesure: { cle: "res_regul", unite: "Ω", indicatif: "Souvent 2 à 6 Ω selon le modèle (valeur constructeur à vérifier) ; fil de commande moins de 1 Ω" },
-      doc: "Résistance du régulateur : doc constructeur",
-      rep: [["Régulateur et fil corrects", "f_g_hp"], ["Résistance ou fil hors tolérance", "f_g_regul"]]
+      rep: [["Problème sur la basse pression", "f_g_bp"], ["Basse pression correcte", "f_g_hp"]]
     },
     f_n_antidem: { fin: true, titre: "Antidémarrage : injection verrouillée",
       cause: "La clé n'est pas reconnue : le calculateur moteur bloque l'injection.",
@@ -363,66 +261,10 @@ window.ARBRES = [
       cause: "Capteur de régime / position vilebrequin HS, fil coupé, entrefer incorrect ou cible abîmée.",
       confirmer: "Capteur inductif : résistance (souvent quelques centaines à environ 1 500 Ω) et signal alternatif à l'oscilloscope. Capteur à effet Hall : alimentation (5 ou 12 V), masse et signal carré. Contrôler la continuité jusqu'au calculateur.",
       reparer: "Remplacer le capteur ou réparer le câblage. Effacer les codes." },
-    f_e_pompe: { fin: true, titre: "Pompe à carburant HS",
-      cause: "La pompe reçoit toute la tension et sa masse est bonne, mais elle ne tourne pas.",
-      confirmer: "Pompe débranchée : résistance du moteur de pompe (quelques ohms ; infinie = bobinage coupé). Taper légèrement sur le réservoir pendant la commande peut la faire repartir (charbons usés) : ça confirme la panne.",
-      reparer: "Remplacer la pompe (ou le module de jauge-pompe) selon la méthode constructeur." },
-    f_e_fusible: { fin: true, titre: "Fusible de pompe coupé ou mauvais contact",
-      cause: "Le courant arrive à l'entrée du fusible mais ne ressort pas : fusible fondu, patte coupée ou cassée, ou mauvais contact dans l'emplacement.",
-      confirmer: "Fusible déposé : continuité (0 Ω) et état des pattes ; état des contacts de l'emplacement. Si le fusible est fondu, rechercher le court-circuit (pompe, fil) avant d'en remettre un.",
-      reparer: "Remplacer le fusible par un fusible neuf du même calibre ; réparer l'emplacement si besoin." },
-    f_e_alim_fus: { fin: true, titre: "Boîtier fusibles non alimenté",
-      cause: "Ni entrée ni sortie : l'alimentation du boîtier (ou de cette rangée de fusibles) manque : relais principal, + après contact, fusible maxi, câble.",
-      confirmer: "Contrôler les autres fusibles de la même alimentation, le relais principal (ou de puissance) et le câble d'alimentation du boîtier.",
-      reparer: "Réparer l'alimentation du boîtier (fusible maxi, relais, câble)." },
-    f_e_cmd_relais: { fin: true, titre: "Relais de pompe non commandé",
-      cause: "Le calculateur ne met pas la commande du relais à la masse : fil de commande coupé (boîte à pannes), connecteur, calculateur, ou condition non remplie (antidémarrage, information choc).",
-      confirmer: "Continuité du fil de commande entre le relais et le calculateur (batterie débranchée) ; lire les codes défauts du relais ; vérifier l'antidémarrage et l'information choc.",
-      reparer: "Réparer le fil ou le connecteur ; remplacer le calculateur en dernier recours (après avis du formateur / chef d'atelier)." },
-    f_e_relais_fil: { fin: true, titre: "Relais de pompe HS ou fil vers la pompe coupé",
-      cause: "Le relais est commandé mais le + n'arrive pas à la pompe : contacts du relais HS, ou fil / connecteur entre le relais et la pompe coupé.",
-      confirmer: "Tension en sortie du relais (borne 87) pendant la commande : présente → fil ou connecteur vers la pompe ; absente → relais HS (le remplacer par un relais identique pour essai).",
-      reparer: "Remplacer le relais ou réparer le fil / le connecteur." },
-    f_e_masse_pompe: { fin: true, titre: "Masse de la pompe défectueuse",
-      cause: "Point de masse oxydé, desserré ou fil de masse coupé.",
-      confirmer: "Chute de tension par tronçons pour localiser la mauvaise connexion.",
-      reparer: "Nettoyer et resserrer le point de masse, ou réparer le fil." },
-    f_e_bobine_seule: { fin: true, titre: "Bobine, bougie ou fil d'un seul cylindre",
-      cause: "Un seul cylindre sans étincelle : bobine de ce cylindre HS, bougie défectueuse, connecteur ou fil de commande de cette bobine.",
-      confirmer: "Permuter la bobine avec celle d'un autre cylindre : si le défaut suit la bobine, elle est HS. Sinon contrôler la bougie, le connecteur et le fil de commande de ce cylindre.",
-      reparer: "Remplacer la bobine ou la bougie, ou réparer le fil / connecteur." },
-    f_e_alim_bobine: { fin: true, titre: "Bobines non alimentées",
-      cause: "Le + 12 V des bobines manque : fusible (patte coupée ou fondu), relais, fil d'alimentation ou connecteur.",
-      confirmer: "Tension en sortie d'emplacement du fusible des bobines, puis en sortie du relais, puis au connecteur de bobine (méthode par tronçons).",
-      reparer: "Remplacer le fusible / relais ou réparer le fil." },
-    f_e_masse_bobine: { fin: true, titre: "Masse des bobines défectueuse",
-      cause: "Tresse de masse moteur, point de masse ou fil de masse des bobines oxydé ou desserré.",
-      confirmer: "Chute de tension par tronçons, moteur en lancement.",
-      reparer: "Nettoyer et resserrer la masse, remplacer la tresse ou réparer le fil." },
-    f_e_cmd_bobine: { fin: true, titre: "Bobines non commandées",
-      cause: "Le calculateur n'envoie pas la commande : fil de commande coupé (boîte à pannes), information régime absente, ou sortie calculateur défectueuse.",
-      confirmer: "Continuité des fils de commande jusqu'au calculateur ; lire les codes défauts d'allumage ; vérifier le régime lu au diag pendant le lancement.",
-      reparer: "Réparer le câblage ; remplacer le calculateur en dernier recours (après avis du formateur / chef d'atelier)." },
-    f_e_alim_inj: { fin: true, titre: "Injecteurs non alimentés",
-      cause: "Le + 12 V des injecteurs manque : fusible, relais d'injection (ou relais principal), fil ou connecteur.",
-      confirmer: "Méthode par tronçons : sortie du fusible, sortie du relais, connecteur d'injecteur.",
-      reparer: "Remplacer le fusible / relais ou réparer le fil." },
-    f_e_injecteur_hs: { fin: true, titre: "Injecteur HS",
-      cause: "Bobinage de l'injecteur coupé ou en court-circuit.",
-      confirmer: "Comparer la résistance avec les autres injecteurs et avec la valeur constructeur.",
-      reparer: "Remplacer l'injecteur (joints neufs, codage au diag si nécessaire)." },
-    f_e_fil_cmd_inj: { fin: true, titre: "Fil de commande d'injecteur coupé",
-      cause: "Coupure ou mauvais contact entre l'injecteur et le calculateur (fil, connecteur, boîte à pannes).",
-      confirmer: "Continuité par tronçons ; sur boîte à pannes, vérifier le fusible / pont de la liaison.",
-      reparer: "Réparer le fil ou le connecteur." },
-    f_g_alim_regul: { fin: true, titre: "Régulateur de débit non alimenté",
-      cause: "Le + 12 V du régulateur de débit manque : fusible, relais, fil d'alimentation ou liaison de boîte à pannes.",
-      confirmer: "Tension par tronçons depuis le fusible / relais jusqu'au connecteur du régulateur ; lire les codes défauts du régulateur.",
-      reparer: "Remplacer le fusible / relais ou réparer le fil." },
-    f_g_regul: { fin: true, titre: "Régulateur de débit HS ou fil de commande coupé",
-      cause: "Bobinage du régulateur coupé / en court-circuit, ou fil de commande coupé jusqu'au calculateur.",
-      confirmer: "Comparer à la valeur constructeur ; continuité du fil de commande ; codes défauts du régulateur.",
-      reparer: "Remplacer le régulateur (ou la pompe HP selon le montage) ou réparer le fil." },
+    f_e_pompe: { fin: true, titre: "Pompe à carburant non alimentée ou HS",
+      cause: "Fusible, relais de pompe, fil, connecteur ou pompe défectueuse.",
+      confirmer: "Tension au connecteur de pompe à la mise du contact (ou en test actionneur). Tension présente mais pompe muette : pompe HS (vérifier aussi la masse).",
+      reparer: "Remplacer le fusible / relais / pompe, ou réparer le câblage." },
     f_e_pression: { fin: true, titre: "Pression de carburant insuffisante",
       cause: "Filtre colmaté, régulateur de pression, pompe usée, fuite, crépine bouchée.",
       confirmer: "Mesurer le débit de la pompe et la tenue en pression moteur arrêté.",
@@ -867,15 +709,6 @@ window.EVALS = {
   d10: {min:9, ok:0, bas:1},
   n3:  {min:50, ok:0, bas:1},
   e2:  {min:2.5, bas:1, haut:1, ok:0},
-  e1b: {min:11, zero:0.5, zeroIdx:1, bas:1, ok:0},
-  e1c: {max:1.5, haut:1, ok:0},
-  e1d: {min:11, bas:1, ok:0},
-  e1e: {max:0.2, haut:1, ok:0},
-  ea1: {min:11, bas:1, ok:0},
-  ea2: {max:0.2, haut:1, ok:0},
-  ei3: {max:1, haut:1, ok:0},
-  g4:  {min:100, max:300, bas:0, haut:0, ok:1},
-  g5:  {min:11, bas:1, ok:0},
   g2:  {max:2, haut:0, ok:1},
   g3:  {min:150, bas:1, ok:0},
   c1:  {min:13, max:15, bas:0, haut:1, ok:2},
@@ -1001,7 +834,7 @@ window.PARC = [
  {
   "label": "2455 XR 49 – Renault Clio II 1.4 – E7J 780",
   "immat": "2455 XR 49",
-  "vin": "VF1BB0S0F20837307",
+  "vin": "",
   "carb": "E",
   "moteur": "E7J",
   "marque": "Renault",
@@ -1073,7 +906,7 @@ window.PARC = [
  {
   "label": "EG-983-HQ – Renault Clio IV 0.9 TCe 90 – H4Bt 400",
   "immat": "EG-983-HQ",
-  "vin": "VF15R220A56239978",
+  "vin": "",
   "carb": "E",
   "moteur": "H4Bt",
   "marque": "Renault",
@@ -1894,6 +1727,18 @@ window.PARC = [
   "annees": "2003-2007",
   "source": "Autodata (recherche par immatriculation)",
   "multi": false
+ },
+ {
+  "label": "EV-688-AJ – Nissan Navara (D23) 2.3 dCi 163 – YS23DDT",
+  "immat": "EV-688-AJ",
+  "vin": "",
+  "carb": "D",
+  "moteur": "YS23DDT",
+  "marque": "Nissan",
+  "modele": "Navara (D23) 2.3 dCi 163",
+  "annees": "2016-2019 (YS23 à partir de 2019 : vérifier au VIN)",
+  "source": "Autodata (recherche par immatriculation)",
+  "multi": true
  }
 ];
 
@@ -1912,48 +1757,7 @@ window.VALEURS_MOTEUR = {};
 })();
 
 window.VALEURS_DEFAUT = {
-  "DZ-134-EL – Toyota Yaris (II) 1.0 VVT-i – 1KR-FE": {
-    "res_injecteur_ess": {"min": 11.6, "max": 12.4, "valeur": "Résistance de l'injecteur : 11,6 à 12,4 Ω. Commande broche B43 du calculateur : impulsions de 3 ms au ralenti.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"}
-  },
-  "EL-875-ML – Citroën Xsara 1.8 – LFX (XU7JB)": {
-    "pression_ess": {"min": 2.8, "max": 3.2, "valeur": "Régulateur WEBER RPM 40 en bout de rampe : pression de régulation 3 bar. Pompe immergée 12 V, débit 115 à 120 l/h.", "source": "ServiceBox Xsara – Caractéristiques : système d'injection multipoint Magneti-Marelli 1AP20 (B1HB29P0)", "maj": "2026-12-06"},
-    "res_injecteur_ess": {"min": 13.5, "max": 15.5, "valeur": "Injecteurs WEBER IWP 149 (Picojet), connecteur 2 voies noir : résistance 14,5 Ω. Attention : Autodata (repris dans Pannes atelier, panne n° 9) indique 16 Ω ; la valeur constructeur est 14,5 Ω.", "source": "ServiceBox Xsara – Caractéristiques : système d'injection multipoint Magneti-Marelli 1AP20, moteur LFX (B1HB29P0)", "maj": "2026-12-06"},
-    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1211) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
-    "u_alim_bobine": {"min": 11, "valeur": "Bobine, fil 1226 et masse, moteur lancé : 11 à 14 V. Résistance primaire (fils 113 et 1226) : 0,8 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"}
-  },
-  "EG-983-HQ – Renault Clio IV 0.9 TCe 90 – H4Bt 400": {
-    "f_e_allumage": {"valeur": "Méthode Renault (pas de valeur de résistance des bobines dans la doc) : contrôler les connecteurs des bobines 1309, 1310, 1311 ; avec l'outil de diagnostic, RZ003 (autorise 20 s de démarreur) et VP036 (coupe les injecteurs), puis contrôler l'étincelle de chaque ensemble bobine + bougie sur une masse châssis sous démarreur. Pas d'étincelle : essayer une bougie neuve ; toujours rien = remplacer la bobine.", "source": "Dialogys (VIN VF15R220A56239978) – MD ensemble de bobines d'allumage : contrôle fonctionnel global (G000_010_335_O, 108)", "maj": "2026-12-06"},
-    "u_alim_injecteur": {"min": 10, "valeur": "Connecteur de l'injecteur débranché : tension d'alimentation entre 3FB et une masse châssis : 10 V < U < 12 V.", "source": "Dialogys (VIN VF15R220A56239978) – MD injecteurs : valeurs de référence (G000_010_032_O, 102)", "maj": "2026-12-06"},
-    "res_injecteur_ess": {"min": 10.5, "max": 13.7, "valeur": "Connecteur de l'injecteur débranché, température ambiante 20 °C : résistance interne entre 3FB et 3CR (injecteur 1), 3CS (2), 3CT (3) : 10,5 Ω < R < 13,7 Ω. Autodata donne la même valeur.", "source": "Dialogys (VIN VF15R220A56239978) – MD injecteurs : valeurs de référence (G000_010_032_O, 102)", "maj": "2026-12-06"}
-  },
-  "2455 XR 49 – Renault Clio II 1.4 – E7J 780": {
-    "res_injecteur_ess": {"min": 13.5, "max": 15.5, "valeur": "Injecteur, broches 1 et 2 (fils el et ws) : 13,5 à 15,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
-    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil el) et masse, contact mis : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
-    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 2 (fil ge) et masse, contact mis : 11 à 14 V. Résistance primaire entre 1 et 2 : 0,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"}
-  },
-  "AR-915-ZD – Peugeot 308 (I) 1.6 VTi – EP6 (5FW)": {
-    "res_injecteur_ess": {"valeur": "Injecteur, broches 1 et 2 (fils 1150A et 1321) : 12 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 7)", "maj": "2026-12-06"},
-    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1150A) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 7)", "maj": "2026-12-06"},
-    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 3 (fil 1131A) et masse, moteur lancé : 11 à 14 V. Masse : broche 2 (fil M1131) et masse = 0 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"}
-  },
-  "DZ-638-XJ – Citroën C3 (I) 1.4 – KFV (TU3JP)": {
-    "pression_ess": {"min": 3.3, "max": 3.7, "valeur": "Régulateur de pression intégré à l'ensemble pompe-jauge : 3,5 bar. Pompe électrique immergée 12 V.", "source": "ServiceBox C3 – Caractéristiques : système d'injection multipoint (B1HB6BP0)", "maj": "2026-12-06"},
-    "res_injecteur_ess": {"min": 13.5, "max": 15.5, "valeur": "Injecteur SAGEM (TU3JP), connecteur 2 voies noir : résistance 14,5 Ω (broches 1 et 2, fils 1211 et 1321). Autodata donne la même valeur.", "source": "ServiceBox C3 – Caractéristiques : système d'injection multipoint (B1HB6BP0)", "maj": "2026-12-06"},
-    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil 1211) et masse, moteur lancé : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 8)", "maj": "2026-12-06"},
-    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 4 (fil 1150) et masse, moteur lancé : 11 à 14 V. Résistance primaire entre 1 et 4 (fils 1151 et 1150) : 3 à 4 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"}
-  },
-  "sans immat. – Nissan Qashqai (J12) 1.3 DIG-T mild hybrid 12 V – HR13DDT": {
-    "res_injecteur_ess": {"min": 1.2, "max": 1.5, "valeur": "Injection directe : injecteur, broches 1 et 2, à 20 °C : 1,2 à 1,5 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 10)", "maj": "2026-12-06"},
-    "chute_masse_bobine": {"valeur": "Bobine : broche 1 (fil rt) et masse, contact mis = 11 à 14 V ; broche 4 (fil sw) et masse = 0 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 11)", "maj": "2026-12-06"},
-    "u_alim_bobine": {
-      min: 11,
-      "valeur": "Fusible F124 20 A (boîtier compartiment moteur 2) : alimente la pompe à carburant et les bobines d'allumage. Contact mis : + 12 V en sortie d'emplacement. Fusible coupé : le moteur ne démarre pas (relevé formateur).",
-      "source": "Autodata + relevé formateur (repris de l'application Pannes atelier, panne n° 1 du Qashqai)",
-      "maj": "2026-12-06"
-    }
-  },
   "EY-894-DP – Renault Mégane IV 1.3 TCe 140 – H5H 450": {
-    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 1 (fil rs) et masse, contact mis : 11 à 14 V. Masse : broche 2 (fil sw) et masse = 0 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"},
     bat_repos: {
       min: 12.55,
       valeur: "Supérieure à 12,55 V (paramètre PR120 « tension batterie 12 V à vide » au diag)",
@@ -1975,9 +1779,6 @@ window.VALEURS_DEFAUT = {
       source: "Dialogys – MD capteur de point mort haut (G000_010_062_O)", maj: "2026-12-06" }
   },
   "6228 ZW 49 – Renault Modus 1.4 16V – K4J 770": {
-    "res_injecteur_ess": {"min": 14, "max": 15, "valeur": "Injecteur, broches 1 et 2 (fils br et ws) : 14 à 15 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 11)", "maj": "2026-12-06"},
-    "u_alim_injecteur": {"min": 11, "valeur": "Broche 1 (fil br) et masse, contact mis : 11 à 14 V.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 11)", "maj": "2026-12-06"},
-    "u_alim_bobine": {"min": 11, "valeur": "Bobine, broche 1 (fil br) et masse, contact mis : 11 à 14 V. Résistance primaire entre 1 et 2 : 0,8 Ω.", "source": "Autodata (repris de l'application Pannes atelier, panne n° 12)", "maj": "2026-12-06"},
     f_a_fuite: {
       valeur: "Charge en fluide : 510 ± 35 g. Compresseur Sanden SD6V12, huile Sanden SP 10 : 135 ± 10 cm³. Après éclatement d'un tuyau ou fuite rapide : ajouter 100 cm³ d'huile.",
       source: "Dialogys – MR « ensemble refroidissement de l'habitacle : pièces et ingrédients » (RDE-000261544)", maj: "2026-12-06" },
@@ -2017,14 +1818,6 @@ window.VALEURS_DEFAUT = {
       source: "ServiceBox – Valeurs de contrôle et de réglage : moteur EP injection directe (B1BB017QP0)", maj: "2026-12-06" }
   },
   "FJ-254-ZL – Peugeot 208 1.2 PureTech – EB2ADT (HNP)": {
-    "res_injecteur_ess": {"min": 1, "max": 2, "valeur": "Injection directe : injecteur, broches 1 et 2 (fils 1211B et 1321B, 1212B et 1322B…) : 1 à 2 Ω. Pas de + 12 V permanent à l'injecteur (pilotage par le calculateur).", "source": "Autodata (repris de l'application Pannes atelier, panne n° 9)", "maj": "2026-12-06"},
-    "u_alim_bobine": {"min": 11, "valeur": "Broche A2 du calculateur = + 12 V des bobines ; commande bobine 1 = broche A85 (ralenti : 5 V / 1 ms).", "source": "Repérage constructeur + valeurs Autodata (repris de l'application Pannes atelier, panne n° 34)", "maj": "2026-12-06"},
-    "u_fusible_pompe": {
-      min: 11,
-      "valeur": "Fusible F20 30 A, boîtier compartiment moteur (gestion moteur, pompe à carburant). Contact mis : + 12 V sur les deux points de test du dessus ET en sortie d'emplacement. Attention au piège de l'atelier : fusible à patte coupée = 12 V sur les deux points de test mais 0 V en sortie.",
-      "source": "Autodata (fusible F20, repris de l'application Pannes atelier, panne n° 1 de la 208 FJ-254-ZL)",
-      "maj": "2026-12-06"
-    },
     "bat_repos": {
       min: 12.4,
           "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
@@ -2114,22 +1907,16 @@ window.VALEURS_DEFAUT = {
       },
       "f_g_bp": {
           "valeur": "Dépression du circuit basse pression (manomètre 1604-A ou 4073-T.A), au ralenti ou sous démarreur moins de 15 s : normale entre 100 et 300 mbar (7,5 à 22,5 cmHg) ; moins de 100 mbar = prise d'air ; plus de 300 mbar = restriction (filtre à carburant colmaté…).",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0, même moteur DV4C 8HR, consulté sur la C3 A51)",
+          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
           "maj": "2026-12-06"
       },
       "f_g_injection": {
-          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,2 bar à 2 500 tr/min ; 0,6 bar à 4 000 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti. Pression d'huile moteur chaud (110 °C) : 1,3 bar mini à 1 000 tr/min, 3,5 bar mini à 4 000 tr/min.",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0, même moteur DV4C 8HR, consulté sur la C3 A51)",
+          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,6 ± 0,05 bar à 1 500 tr/min ; 0,9 ± 0,05 bar entre 2 500 et 3 500 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti.",
+          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
           "maj": "2026-12-06"
       }
   },
   "DD-938-KS – Citroën C3 (II) 1.4 HDi – DV4C (8HR)": {
-    "u_alim_regul": {
-      min: 11,
-      "valeur": "Broche B29 du calculateur moteur = + 12 V contact mis (alimentation de la vanne de commande du débit de carburant) ; broche B2 = commande. Sur la boîte à pannes de l'atelier : liaison B29 (borne 29 du connecteur 53 voies marron d'après le relevé formateur).",
-      "source": "Autodata (repris de l'application Pannes atelier, pannes n° 24 et 47 de la C3 II DD-938-KS) – brochage absent des méthodes ServiceBox consultées, à vérifier sur le schéma électrique",
-      "maj": "2026-12-06"
-    },
       "bat_repos": {
       min: 12.4,
           "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
@@ -2138,28 +1925,12 @@ window.VALEURS_DEFAUT = {
       },
       "f_g_bp": {
           "valeur": "Dépression du circuit basse pression (manomètre 1604-A ou 4073-T.A), au ralenti ou sous démarreur moins de 15 s : normale entre 100 et 300 mbar (7,5 à 22,5 cmHg) ; moins de 100 mbar = prise d'air ; plus de 300 mbar = restriction (filtre à carburant colmaté…).",
-          "source": "ServiceBox C3 (A51) DV4C – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0) ; méthode : Contrôle circuit d'alimentation carburant basse pression (B1HD014MP0), manomètre branché entre le filtre et la pompe haute pression",
-          "maj": "2026-12-06"
-      },
-      "depression_bp": {
-          min: 100, max: 300,
-          "valeur": "Manomètre 1604-A (ou 4073-T.A) branché en dérivation en sortie du filtre à carburant, avant la pompe haute pression, circuit amorcé à la pompe manuelle. Au ralenti, ou sous démarreur moins de 15 s si le moteur ne démarre pas : dépression normale entre 100 et 300 mbar (7,5 à 22,5 cmHg). Moins de 100 mbar = prise d'air ; plus de 300 mbar = bouchon (filtre à gazole colmaté).",
-          "source": "ServiceBox C3 (A51) DV4C – Valeurs de contrôle et de réglage DV4C - DV6D - DV6E - DV6U (B1BB017VP0) + méthode B1HD014MP0",
-          "maj": "2026-12-06"
-      },
-      "f_g_hp": {
-          "valeur": "DV4C (8HR) = injection BOSCH. Contrôles préliminaires : batterie, codes défauts, pression de rail en mesures paramètres, au moins 15 litres dans le réservoir, qualité du gazole, circuit basse pression. Injecteurs : débit de retour de fuite (bidons 1613-F, raccords 1613-J / 1613-Q), démarreur 15 s si le moteur ne démarre pas : remplacer celui qui retourne plus que les autres. Pompe HP : capteur d'arbre à cames débranché, fausse rampe 1613-A + afficheur 1613-D, sous démarreur : plus de 300 bar = pompe correcte ; moins de 300 bar = contrôler le régulateur de pression par remplacement (s'il existe en pièce), sinon remplacer la pompe.",
-          "source": "ServiceBox C3 (A51) DV4C – Contrôle : circuit haute pression carburant, système injection Bosch (B1HD2UP0)",
-          "maj": "2026-12-06"
-      },
-      "res_regul": {
-          "valeur": "ServiceBox ne donne pas de valeur de résistance pour le régulateur : la méthode constructeur le contrôle par remplacement par un régulateur neuf, puis nouveau contrôle de la pompe HP (plus de 300 bar = régulateur d'origine défectueux). La mesure de résistance reste un contrôle électrique d'atelier (comparer à la doc Autodata / Bosch).",
-          "source": "ServiceBox C3 (A51) DV4C – Contrôle : circuit haute pression carburant (B1HD2UP0)",
+          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
           "maj": "2026-12-06"
       },
       "f_g_injection": {
-          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,2 bar à 2 500 tr/min ; 0,6 bar à 4 000 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti. Pression d'huile moteur chaud (110 °C) : 1,3 bar mini à 1 000 tr/min, 3,5 bar mini à 4 000 tr/min.",
-          "source": "ServiceBox C3 (A51) DV4C – Valeurs de contrôle et de réglage : moteur type DV4C - DV6D - DV6E - DV6U (B1BB017VP0)",
+          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,6 ± 0,05 bar à 1 500 tr/min ; 0,9 ± 0,05 bar entre 2 500 et 3 500 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti.",
+          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
           "maj": "2026-12-06"
       },
       "f_a_habitacle": {

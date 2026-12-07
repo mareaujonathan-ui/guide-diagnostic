@@ -58,15 +58,6 @@ async function demander(type, element, detail){
   try{ await apiPost(d); }catch(e){ delete demandesEnvoyees[cle]; LS.set("demandes", demandesEnvoyees); }
 }
 
-/* Confirmation dans la page (pas de fenêtre du navigateur qui bloque l'écran tactile) */
-function confirmer(msg, oui, non){
-  return new Promise(res=>{
-    const o=document.createElement("div"); o.className="confirmeur";
-    o.innerHTML=`<div class="carte"><p style="font-size:19px;margin:0 0 14px">${esc(msg)}</p><div class="ligne"><button class="btn" data-r="1">${esc(oui||"Oui")}</button><button class="btn sec" data-r="0">${esc(non||"Non, rester")}</button></div></div>`;
-    o.onclick=ev=>{ const b=ev.target.closest("button[data-r]"); if(!b && ev.target!==o) return; o.remove(); res(!!b && b.dataset.r==="1"); };
-    document.body.appendChild(o); o.querySelector("button[data-r='0']").focus();
-  });
-}
 /* ===================== Navigation ===================== */
 let ecranCourant="accueil";
 function aller(e){
@@ -75,8 +66,8 @@ function aller(e){
   ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages})[e]();
   window.scrollTo(0,0);
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=async ()=>{
-  if(diag && (ecranCourant==="etape") && !(await confirmer("Quitter le diagnostic en cours ? Il ne sera pas enregistré.","Quitter","Non, continuer"))) return;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if(diag && (ecranCourant==="etape") && !confirm("Quitter le diagnostic en cours ?")) return;
   if(ecranCourant==="etape") diag=null;
   aller(b.dataset.ecran);
 });
@@ -186,13 +177,13 @@ function ecranAccueil(){
     document.querySelectorAll(".symptome").forEach(y=>y.classList.toggle("choisi", y.dataset.a===b.symptome));
   });
   majVeh();
-  $("lancer").onclick = async ()=>{
+  $("lancer").onclick = ()=>{
     cfg.nom=$("txtNom").value.trim(); enregistrerCfg();
     const v = vehiculeCourant();
     if(!v){ toast("Saisis l'immatriculation ou le VIN"); $("ident").focus(); return; }
     const codes = window.dtcNormaliser(b.codes);
     if(!b.symptome && !codes.length){ toast("Choisis un symptôme ou saisis un code défaut"); return; }
-    if(v.horsParc && !v.moteur){ if(!(await confirmer("Sans code moteur, l'appli ne pourra pas te montrer les pannes déjà vues sur ce moteur. Continuer quand même ?","Continuer","Non, saisir le code moteur"))) return; }
+    if(v.horsParc && !v.moteur){ if(!confirm("Sans code moteur, l'appli ne pourra pas te montrer les pannes déjà vues sur ce moteur. Continuer quand même ?")) return; }
     diag = { id: Date.now().toString(36), debut:new Date().toISOString(), vehicule:v, effet:(b.effet||"").trim(), symptome:b.symptome||"", codes, arbre:null, pile:[], reponses:[] };
     aller("analyse");
   };
@@ -308,6 +299,18 @@ function blocValeur(m){
   const ind = `<div class="info i-indic"><b>Valeur indicative générale (à confirmer)</b>${esc(m.indicatif)}</div>`;
   return off + (off ? `<details><summary>Voir la valeur indicative générale</summary>${ind}</details>` : ind);
 }
+/* Méthode détaillée (details.js) : dépliée en mode Apprenti, repliée en mode Atelier */
+function blocDetails(id, apprenti){
+  const d = window.DETAILS && window.DETAILS[id]; if(!d) return "";
+  const l = (t,v)=> v?`<p class="det-l"><b>${t} :</b> ${esc(v)}</p>`:"";
+  const corps = `<div class="info i-methode"><b>Comment faire</b>
+    ${l("🧰 Appareil",d.appareil)}${l("🎚️ Réglage",d.reglage)}${l("🔌 Branchement",d.branchement)}
+    ${d.etapes&&d.etapes.length?`<ol class="det-et">${d.etapes.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}
+    ${l("💻 Paramètre diag",d.diag)}${l("📈 Oscilloscope",d.oscillo)}${l("⚠️ Piège",d.piege)}
+    <p class="petitxt">Méthode générale (proposition) : vérifier la méthode du constructeur.</p></div>`;
+  return apprenti ? corps : `<details><summary>Méthode détaillée</summary>${corps}</details>`;
+}
+
 function ecranEtape(){
   if(!diag || !diag.arbre){ aller("accueil"); return; }
   const a=diag.arbre, id=diag.pile[diag.pile.length-1], e=a.etapes[id];
@@ -323,6 +326,7 @@ function ecranEtape(){
       ${e.outil?`<div class="outil">🔧 ${esc(e.outil)}</div>`:""}
       ${e.secu?`<div class="info i-secu"><b>Sécurité</b>${esc(e.secu)}</div>`:""}
       ${e.pourquoi?(apprenti?`<div class="info i-pourquoi"><b>Pourquoi ce contrôle ?</b>${esc(e.pourquoi)}</div>`:`<details><summary>Pourquoi ce contrôle ?</summary><div class="info i-pourquoi">${esc(e.pourquoi)}</div></details>`):""}
+      ${blocDetails(id, apprenti)}
       ${e.doc?`<div class="info i-doc"><b>Où trouver la valeur constructeur</b>${esc(e.doc)}</div>`:""}
       ${m?`
         <label class="champ" for="valMes"><b>Ta mesure ou ta lecture de paramètre (obligatoire)</b></label>
@@ -353,18 +357,18 @@ function ecranEtape(){
     if(b){ b.classList.add("propose"); b.insertAdjacentHTML("beforeend",` <span class="prop">✔ proposé</span>`); }
   };
   if(m){ $("valMes").oninput = majEval; majEval(); }
-  document.querySelectorAll("#reps .btn").forEach(b=>b.onclick=async ()=>{
+  document.querySelectorAll("#reps .btn").forEach(b=>b.onclick=()=>{
     const r=e.rep[+b.dataset.i];
     const val = m?$("valMes").value.trim():"";
     if(m && !val){ toast("Note d'abord ta mesure"); return; }
     const ev = m?evaluer(id,e,val):null;
-    if(ev && ev.idx!=null && ev.idx!==+b.dataset.i && !(await confirmer("Ta mesure proposait « "+e.rep[ev.idx][0]+" ». Continuer quand même avec « "+r[0]+" » ?","Continuer quand même","Non, revoir"))) return;
+    if(ev && ev.idx!=null && ev.idx!==+b.dataset.i && !confirm("Ta mesure proposait « "+e.rep[ev.idx][0]+" ». Continuer quand même avec « "+r[0]+" » ?")) return;
     diag.reponses = diag.reponses.filter(x=>x.etape!==id);
     diag.reponses.push({etape:id, q:e.q, reponse:r[0], valeur:val, unite:m?m.unite:"", constat:$("constat").value.trim(), analyse: ev&&ev.texte||""});
     diag.pile.push(r[1]); ecranEtape(); window.scrollTo(0,0);
   });
   $("retour").onclick=()=>{ if(diag.pile.length>1){ diag.pile.pop(); ecranEtape(); } else aller("analyse"); window.scrollTo(0,0); };
-  $("abandon").onclick=async ()=>{ if(await confirmer("Abandonner ce diagnostic ? Il ne sera pas enregistré.","Abandonner","Non, continuer")){ diag=null; aller("accueil"); } };
+  $("abandon").onclick=()=>{ if(confirm("Abandonner ce diagnostic ?")){ diag=null; aller("accueil"); } };
 }
 
 /* ===================== Conclusion + compte rendu ===================== */
