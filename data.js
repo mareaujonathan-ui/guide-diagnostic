@@ -1729,14 +1729,14 @@ window.PARC = [
   "multi": false
  },
  {
-  "label": "EV-688-AJ – Nissan Navara (D23) 2.3 dCi 163 – YS23DDT",
-  "immat": "EV-688-AJ",
+  "label": "EV-868-AJ – BMW Série 5 (G30/G31) 520d 190 – B47D20A",
+  "immat": "EV-868-AJ",
   "vin": "",
   "carb": "D",
-  "moteur": "YS23DDT",
-  "marque": "Nissan",
-  "modele": "Navara (D23) 2.3 dCi 163",
-  "annees": "2016-2019 (YS23 à partir de 2019 : vérifier au VIN)",
+  "moteur": "B47D20A",
+  "marque": "BMW",
+  "modele": "Série 5 (G30/G31) 520d 190",
+  "annees": "2017-2018",
   "source": "Autodata (recherche par immatriculation)",
   "multi": true
  }
