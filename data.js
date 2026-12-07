@@ -1744,7 +1744,74 @@ window.PARC = [
 
 
 /* Valeurs constructeur par TYPE MOTEUR (s'appliquent à tous les véhicules de ce moteur) */
-window.VALEURS_MOTEUR = {};
+window.VALEURS_MOTEUR = {
+ "B47D20A": {
+ "pression_rail_lanc": {
+  "valeur": "Common rail Bosch (gestion moteur Bosch DDE 8.02), pompe haute pression Bosch CP4.2 : pression maxi 2 000 bar. Pression de sortie de la pompe d'alimentation : 5,0 bar. Pas de valeur mini au lancement donnée par Autodata : comparer avec la consigne affichée au diag.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_g_hp": {
+  "valeur": "Pompe haute pression Bosch CP4.2 (common rail), pression maxi 2 000 bar ; gestion moteur Bosch DDE 8.02 ; injecteurs Bosch ; ordre d'injection 1-3-4-2.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_g_bp": {
+  "valeur": "Pression de sortie de la pompe d'alimentation (basse pression) : 5,0 bar.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "res_bougie_prech": {
+  "valeur": "Bougies de préchauffage Bosch GLP173 (équipement d'origine Bosch). Autodata ne donne pas de valeur de résistance : se référer à la documentation BMW ou au fabricant de la bougie.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_g_prech": {
+  "valeur": "Bougies de préchauffage Bosch GLP173 (équipement d'origine Bosch).",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_g_injection": {
+  "valeur": "Pression de compression : 16,0 bar minimum. Ordre d'injection 1-3-4-2. Régime de ralenti : 805 ± 125 tr/min (boîte auto : 790 ± 110 tr/min). Jeu aux soupapes : rattrapage hydraulique.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_m_meca": {
+  "valeur": "Régime de ralenti : 805 ± 125 tr/min (boîte auto : 790 ± 110 tr/min) ; régime maxi à vide : 3 700 à 4 100 tr/min. Conditions : huile 60 °C, eau 80 °C. Opacité des fumées : limite UE 1,50 m-1, valeur d'homologation 0,09 m-1. Compression : 16,0 bar mini. Bouchon de radiateur : 1,40 bar.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_m_air": {
+  "valeur": "Mesure du débit d'air : débitmètre à fil chaud + capteur de pression absolue du collecteur d'admission (gestion moteur Bosch DDE 8.02).",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "clim_statique": {
+  "valeur": "Charge de réfrigérant : 550 g ; huile de compresseur SP-A2. Détendeur (soupape de détente), compresseur à cylindrée variable avec électrovanne et embrayage magnétique, 2 raccords de service. Type de gaz non précisé par Autodata : vérifier l'étiquette sous le capot.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_a_manque": {
+  "valeur": "Charge de réfrigérant : 550 g ; huile de compresseur SP-A2. Type de gaz : voir l'étiquette sous le capot.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_a_commande": {
+  "valeur": "Compresseur à cylindrée variable avec électrovanne de régulation ET embrayage magnétique : contrôler les deux commandes.",
+  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "bat_repos": {
+  "valeur": "Particularité BMW : un capteur d'état de batterie peut se trouver sur la borne de masse. Pour une aide au démarrage, utiliser les bornes éloignées du compartiment moteur (+ à l'arrière droit, − à l'avant droit), ne jamais brancher directement sur la borne − de la batterie. Une batterie auxiliaire peut se trouver dans la boîte de répartition d'air ou dans le coffre, côté gauche.",
+  "source": "Autodata – Débranchement et rebranchement de la batterie : BMW Série 5 (G30/G31) 520d (2017-2018)",
+  "maj": "2026-12-07"
+ },
+ "f_bat_dech": {
+  "valeur": "Aide au démarrage par les bornes éloignées du compartiment moteur (+ arrière droit, − avant droit), jamais sur la borne − de la batterie (capteur d'état de batterie). Après rebranchement : réinitialiser les lève-vitres (vitre ouverte, commutateur maintenu 15 à 20 s) et le toit ouvrant.",
+  "source": "Autodata – Débranchement et rebranchement de la batterie : BMW Série 5 (G30/G31) 520d (2017-2018)",
+  "maj": "2026-12-07"
+ }
+},};
 (function(){
   const S = "ServiceBox – Valeurs de contrôle et de réglage : moteur DV6A - DV6AU - DV6B - DV6BU - DV6TED4 (B1BB017XP0)";
   const v = {
