@@ -63,12 +63,12 @@ let ecranCourant="accueil";
 function aller(e){
   ecranCourant=e;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("actif",b.dataset.ecran===e));
-  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages})[e]();
+  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages})[e]();
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-  if(diag && (ecranCourant==="etape") && !confirm("Quitter le diagnostic en cours ?")) return;
-  if(ecranCourant==="etape") diag=null;
+  if(diag && (ecranCourant==="etape"||ecranCourant==="enquete") && !confirm("Quitter le diagnostic en cours ?")) return;
+  if(ecranCourant==="etape"||ecranCourant==="enquete") diag=null;
   aller(b.dataset.ecran);
 });
 
@@ -247,6 +247,9 @@ function ecranAnalyse(){
         ${h.commentaire?`<p style="margin:6px 0 0">${esc(h.commentaire)}</p>`:""}
       </div>`).join("") : `<div class="carte petitxt">${v.moteur?"Aucun diagnostic enregistré pour l'instant sur le moteur "+esc(v.moteur)+" avec ces codes ou ce symptôme.":"Code moteur inconnu : impossible de chercher les pannes déjà vues."}</div>`}
 
+    ${enqueteUtile()?`<div class="carte enq-carte"><b>🔎 Mode enquête (façon Akinator)</b>
+      <p class="petitxt" style="margin:6px 0">L'appli pose les questions les plus utiles une par une, classe les pannes possibles et te dit laquelle est la plus probable.</p>
+      <button class="btn vert" id="enq">Lancer l'enquête →</button></div>`:""}
     <h2>Par où commencer ?</h2>
     ${diag.codes.map((c,i)=>{ const r=window.dtcLire(c,v.label,codesPerso[v.label]); const ro=routePour(c);
       return `<div class="carte">
@@ -262,6 +265,166 @@ function ecranAnalyse(){
   document.querySelectorAll("[data-c]").forEach(x=>x.onclick=()=>{ const c=diag.codes[+x.dataset.c]; const ro=routePour(c); demarrer(ro.arbre, ro.etape, "Code "+c); });
   if($("parSym")) $("parSym").onclick=()=>demarrer(sym.id, sym.debut, "Effet client");
   $("modif").onclick=()=>{ diag=null; aller("accueil"); };
+  if($("enq")) $("enq").onclick=lancerEnquete;
+}
+
+/* ===================== Mode enquête (façon Akinator) ===================== */
+function enqueteUtile(){
+  if(!window.ENQUETE) return false;
+  if(["demarreur","non_demarrage"].includes(diag.symptome)) return true;
+  return !diag.symptome || diag.codes.some(c=>/^P0(33|34|38|67|68|08|09|19|23|30|61|63)|^P000/.test(c));
+}
+function finPanne(id){
+  const p = window.ENQUETE.PANNES[id];
+  if(p.fin){ const a=window.ARBRES.find(x=>x.id===p.fin[0]); const f=a&&a.etapes[p.fin[1]]; if(f) return Object.assign({}, f, {titre:p.titre}); }
+  return {titre:p.titre, cause:p.cause||"", confirmer:p.confirmer||"", reparer:p.reparer||""};
+}
+function experienceEnquete(v){
+  const E=window.ENQUETE.PANNES, res={};
+  const titres = {}; for(const [id,p] of Object.entries(E)){ titres[p.titre]=id; if(p.fin){ const a=window.ARBRES.find(x=>x.id===p.fin[0]); const f=a&&a.etapes[p.fin[1]]; if(f&&!titres[f.titre]) titres[f.titre]=id; } }
+  const toutes = experience.concat(historique.filter(h=>!experience.find(e=>e.id===h.id)));
+  toutes.forEach(h=>{
+    if(!/oui/i.test(h.confirme||"")) return; const id=titres[h.conclusion]; if(!id || !v.moteur || !h.moteur) return;
+    res[id]=res[id]||{moteur:0,famille:0};
+    if(norm(h.moteur)===norm(v.moteur)) res[id].moteur++; else if(famille(h.moteur)===famille(v.moteur)) res[id].famille++;
+  });
+  return res;
+}
+function ctxEnquete(){
+  const v=diag.vehicule;
+  return { carb:v.carb||"", symptome:diag.symptome, codes:diag.codes.map(c=>c.slice(0,5)), apprenti:cfg.mode!=="atelier",
+    libelles: diag.codes.map(c=>window.dtcLire(c,v.label,codesPerso[v.label]).libelle||"").filter(Boolean),
+    experience: experienceEnquete(v) };
+}
+function lancerEnquete(){
+  const ctx=ctxEnquete();
+  diag.enq = { P: window.ENQUETE.depart(ctx), depart:null, reps:[], exclues:[], forceResultat:false };
+  diag.enq.depart = Object.assign({}, diag.enq.P);
+  diag.origine = "Mode enquête";
+  aller("enquete");
+}
+function recalculerEnquete(){
+  const E=window.ENQUETE, q=diag.enq; let P=Object.assign({}, q.depart);
+  q.exclues.forEach(id=>{ P[id]=0; });
+  q.reps.forEach(r=>{ P=E.maj(P, r.q, r.rep); });
+  q.exclues.forEach(id=>{ P[id]=0; });
+  const s=Object.values(P).reduce((a,b)=>a+b,0)||1; for(const k in P) P[k]/=s;
+  q.P=P;
+}
+function barresEnquete(n){
+  const E=window.ENQUETE, c=E.classement(diag.enq.P).filter(x=>x[1]>0).slice(0,n);
+  return c.map(([id,p])=>`<div class="barre"><div class="barre-t"><span>${esc(E.PANNES[id].titre)}</span><b>${Math.round(p*100)} %</b></div>
+    <div class="barre-f"><div style="width:${Math.max(2,Math.round(p*100))}%"></div></div></div>`).join("");
+}
+function ecranEnquete(){
+  if(!diag || !diag.enq){ aller("accueil"); return; }
+  const E=window.ENQUETE, q=diag.enq, v=diag.vehicule, apprenti=cfg.mode!=="atelier";
+  const c=E.classement(q.P), posees=q.reps.map(r=>r.q);
+  const suiv = q.forceResultat ? null : E.suivante(q.P, ctxEnquete(), posees);
+  if(!suiv || c[0][1] >= .85) return ecranEnqueteResultat();
+  $("app").innerHTML = `
+    <div class="fil">${esc(v.label)} · Mode enquête · question ${q.reps.length+1}</div>
+    <div class="carte">
+      <div class="petitxt" style="margin-bottom:6px">Pannes les plus probables pour l'instant</div>
+      ${barresEnquete(3)}
+    </div>
+    <div class="carte">
+      <div class="question">${esc(suiv.q)}</div>
+      ${suiv.aide?`<div class="info i-pourquoi"><b>Comment vérifier</b>${esc(suiv.aide)}</div>`:""}
+      ${suiv.det?blocDetails(suiv.det, apprenti):""}
+      ${suiv.unite?`<label class="champ" for="valEnq">Ta mesure (facultatif, l'appli choisit la réponse)</label>
+        <div class="mesure"><input id="valEnq" inputmode="decimal" placeholder="Valeur trouvée"><span class="u">${esc(suiv.unite)}</span></div>`:""}
+    </div>
+    <div id="repsEnq">${suiv.reps.map(([id,t])=>`<button class="btn rep" data-r="${id}">${esc(t)}</button>`).join("")}</div>
+    <button class="btn sec" data-r="">Je ne sais pas / je n'ai pas l'appareil</button>
+    <div class="ligne" style="margin-top:14px">
+      ${q.reps.length?`<button class="btn sec petit" id="annul">← Annuler la dernière réponse</button>`:`<button class="btn sec petit" id="annul">← Analyse</button>`}
+      <button class="btn sec petit" id="voirRes">Voir le résultat</button>
+    </div>`;
+  if($("valEnq")) $("valEnq").oninput=()=>{
+    const r=E.reponseDepuisValeur(suiv, lireNombre($("valEnq").value));
+    document.querySelectorAll("#repsEnq .btn").forEach(b=>{ b.classList.toggle("propose", b.dataset.r===r); const s=b.querySelector(".prop"); if(s) s.remove(); if(b.dataset.r===r) b.insertAdjacentHTML("beforeend",` <span class="prop">✔ proposé</span>`); });
+  };
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+    const rep=b.dataset.r||null, val=$("valEnq")?$("valEnq").value.trim():"";
+    const txt = rep ? suiv.reps.find(x=>x[0]===rep)[1] : "Je ne sais pas";
+    q.reps.push({q:suiv.id, question:suiv.q, rep, texte:txt, valeur:val, unite:suiv.unite||""});
+    recalculerEnquete(); ecranEnquete(); window.scrollTo(0,0);
+  });
+  $("annul").onclick=()=>{ if(q.reps.length){ q.reps.pop(); recalculerEnquete(); ecranEnquete(); } else { diag.enq=null; aller("analyse"); } window.scrollTo(0,0); };
+  $("voirRes").onclick=()=>{ q.forceResultat=true; ecranEnquete(); window.scrollTo(0,0); };
+}
+function ecranEnqueteResultat(){
+  const E=window.ENQUETE, q=diag.enq, v=diag.vehicule;
+  const c=E.classement(q.P).filter(x=>x[1]>0);
+  if(!c.length) return ecranEnqueteFin(null);
+  const [id,p]=c[0], pa=E.PANNES[id], f=finPanne(id), n=pa.fin?valeurPour(v.label, pa.fin[1]):null;
+  $("app").innerHTML = `
+    <div class="fil">${esc(v.label)} · Mode enquête · ${q.reps.length} réponse(s)</div>
+    <div class="carte">
+      <div class="petitxt">Panne la plus probable${p<.6?" (encore incertaine : fais le contrôle de confirmation)":""}</div>
+      <div class="fin-titre">${esc(pa.titre)} – ${Math.round(p*100)} %</div>
+      ${f.cause?`<p>${esc(f.cause)}</p>`:""}
+      <div class="info i-pourquoi"><b>Contrôle pour le prouver</b>${esc(f.confirmer)}</div>
+      ${f.reparer?`<div class="info i-officiel"><b>Remise en état</b>${esc(f.reparer)}</div>`:""}
+      ${n&&n.valeur?`<div class="info i-officiel"><b>Données constructeur – ${n.moteur?"moteur "+esc(v.moteur):"ce véhicule"}</b>${esc(n.valeur)}<div class="petitxt">Source : ${esc(n.source||"")}</div></div>`:""}
+      ${pa.etape?`<button class="btn sec" id="pasapas">Faire le contrôle pas à pas →</button>`:""}
+    </div>
+    ${c.length>1?`<div class="carte"><div class="petitxt" style="margin-bottom:6px">Autres possibilités</div>${barresEnquete(4).split('<div class="barre">').slice(2).map(x=>'<div class="barre">'+x).join("")}</div>`:""}
+    <button class="btn vert" id="cestca">✔ Contrôle fait : c'est bien cette panne</button>
+    <button class="btn rep" id="pasca">✖ Ce n'est pas ça, continuer l'enquête</button>
+    <button class="btn sec" id="aucune">Aucune de ces pannes</button>
+    <div class="ligne"><button class="btn sec petit" id="annul">← Annuler la dernière réponse</button></div>`;
+  $("cestca").onclick=()=>ecranEnqueteFin(id);
+  $("pasca").onclick=()=>{ q.exclues.push(id); q.forceResultat=false; recalculerEnquete(); ecranEnquete(); window.scrollTo(0,0); };
+  $("aucune").onclick=()=>ecranEnqueteFin(null);
+  if($("pasapas")) $("pasapas").onclick=()=>{ diag.arbre=window.ARBRES.find(x=>x.id===pa.etape[0]); diag.pile=[pa.etape[1]]; diag.reponses=[]; diag.origine="Mode enquête → "+pa.titre; aller("etape"); };
+  $("annul").onclick=()=>{ q.forceResultat=false; if(q.reps.length) q.reps.pop(); recalculerEnquete(); ecranEnquete(); window.scrollTo(0,0); };
+}
+function compteRenduEnquete(titre, conf, trouvee, com){
+  const v=diag.vehicule, L=[], E=window.ENQUETE;
+  L.push("DIAGNOSTIC (mode enquête) – "+new Date().toLocaleString("fr-FR"));
+  L.push("Technicien : "+(cfg.nom||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
+  L.push("Véhicule : "+v.label+(v.vin?" – VIN "+v.vin:"")+" – moteur "+(v.moteur||"inconnu"));
+  if(diag.effet) L.push("Effet client : "+diag.effet);
+  if(diag.codes.length) L.push("Codes défauts : "+diag.codes.map(c=>{const r=window.dtcLire(c,v.label,codesPerso[v.label]);return c+(r.libelle?" ("+r.libelle+")":"");}).join(" ; "));
+  L.push(""); L.push("Questions et contrôles :");
+  diag.enq.reps.forEach((r,i)=>L.push(`${i+1}. ${r.question} → ${r.texte}${r.valeur?` [mesuré : ${r.valeur} ${r.unite}]`:""}`));
+  if(diag.enq.exclues.length) L.push("Pannes écartées après contrôle : "+diag.enq.exclues.map(id=>E.PANNES[id].titre).join(" ; "));
+  L.push(""); L.push("Conclusion : "+titre);
+  L.push("Panne confirmée : "+conf+(trouvee?" – panne trouvée : "+trouvee:""));
+  if(com) L.push("Commentaire : "+com);
+  return L.join("\n");
+}
+function ecranEnqueteFin(id){
+  const v=diag.vehicule, E=window.ENQUETE, titre = id ? E.PANNES[id].titre : "Panne hors liste (mode enquête)";
+  $("app").innerHTML = `
+    <div class="fil">${esc(v.label)} · Mode enquête</div>
+    <div class="carte">
+      <div class="petitxt">${id?"Panne retenue":"Panne non prévue dans la liste"}</div>
+      <div class="fin-titre">${esc(titre)}</div>
+      ${id?"":`<p class="petitxt">Décris ce que tu as trouvé : l'administrateur est prévenu et ajoutera cette panne à l'enquête.</p>`}
+      <label class="champ">La panne est-elle confirmée ?</label>
+      <select id="selConf">${id?"<option>Oui, panne confirmée</option><option>Pas encore vérifiée</option>":"<option>Oui, panne confirmée</option><option>Pas encore trouvée</option>"}</select>
+      <label class="champ" for="txtTrouve">Panne trouvée exactement (élément, fil, valeur)</label>
+      <input id="txtTrouve" placeholder="ex. bougie n°3 coupée (résistance infinie)">
+      <label class="champ" for="txtCom">Ce qui aurait fait gagner du temps / remarques</label>
+      <textarea id="txtCom"></textarea>
+    </div>
+    <button class="btn vert" id="enreg">Enregistrer le diagnostic</button>
+    <div class="ligne"><button class="btn sec petit" id="retour">← Retour à l'enquête</button></div>`;
+  $("retour").onclick=()=>{ diag.enq.forceResultat=false; ecranEnquete(); };
+  $("enreg").onclick = async ()=>{
+    const conf=$("selConf").value, trouvee=$("txtTrouve").value.trim(), com=$("txtCom").value.trim();
+    if((/^Oui/.test(conf)||!id) && !trouvee){ toast("Écris la panne trouvée : elle servira aux autres sur ce moteur"); $("txtTrouve").focus(); return; }
+    if(!id) demander("panne", trouvee, "Panne absente du mode enquête – "+(diag.symptome||"")+" – "+(diag.codes.join(" ")||"sans code"));
+    const h = { id:diag.id, date:new Date().toISOString(), technicien:cfg.nom||"", mode:cfg.mode,
+      vehicule:v.label, immat:v.immat||"", vin:v.vin||"", moteur:v.moteur||"", famille:famille(v.moteur), carb:v.carb||"",
+      effet:diag.effet, codes:diag.codes.join(" "), symptomeId:diag.symptome, symptome:"Mode enquête – le moteur ne démarre pas",
+      conclusion:titre, confirme:conf, panneTrouvee:trouvee, commentaire:com,
+      parcours:compteRenduEnquete(titre,conf,trouvee,com), envoye:false };
+    await enregistrerDiag(h, v);
+  };
 }
 
 /* ===================== Évaluation d'une mesure ===================== */
@@ -419,18 +582,21 @@ function ecranFin(f, fid){
       effet:diag.effet, codes:diag.codes.join(" "), symptomeId:diag.symptome, symptome:diag.arbre.titre,
       conclusion:f.titre, confirme:conf, panneTrouvee:trouvee, commentaire:com,
       parcours:compteRendu(f,conf,trouvee,com), envoye:false };
+    await enregistrerDiag(h, v);
+  };
+}
+async function enregistrerDiag(h, v){
     historique.unshift(h); LS.set("historique",historique);
     if(v.horsParc && !parc.find(p=>p.label===v.label)){
       const nv = {label:v.label, immat:v.immat, vin:v.vin, moteur:v.moteur, carb:v.carb, marque:v.marque, modele:v.modele, ajoute:true};
       parc.push(nv); LS.set("parc",parc);
       if(cfg.url){ try{ await apiPost({action:"vehicule", vehicule:nv}); }catch(e){} }
     }
-    $("enreg").disabled=true; $("enreg").textContent="Enregistrement…";
+    if($("enreg")) $("enreg").disabled=true; if($("enreg")) $("enreg").textContent="Enregistrement…";
     if(cfg.url){ try{ const r=await apiPost(Object.assign({action:"diag"},h)); if(r&&r.ok){ h.envoye=true; LS.set("historique",historique);} }catch(e){} }
     toast(h.envoye?"Diagnostic enregistré et partagé":"Enregistré sur cet appareil (envoi plus tard)");
     brouillon={}; LS.set("brouillon",brouillon);
     const cr=h.parcours; diag=null; afficherCR(cr);
-  };
 }
 function afficherCR(cr){
   ecranCourant="historique";
