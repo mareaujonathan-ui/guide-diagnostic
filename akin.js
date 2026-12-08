@@ -1,5 +1,5 @@
 /* =====================================================================
-   MODE ENQUÊTE (façon Akinator) – « Le moteur ne démarre pas »
+   MODE ASSISTÉ – « Le moteur ne démarre pas »
    L'appli garde toutes les pannes possibles avec une probabilité,
    pose à chaque fois la question qui en élimine le plus (en préférant
    les contrôles simples), et apprend des pannes confirmées.

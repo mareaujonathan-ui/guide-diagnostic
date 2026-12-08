@@ -247,9 +247,9 @@ function ecranAnalyse(){
         ${h.commentaire?`<p style="margin:6px 0 0">${esc(h.commentaire)}</p>`:""}
       </div>`).join("") : `<div class="carte petitxt">${v.moteur?"Aucun diagnostic enregistré pour l'instant sur le moteur "+esc(v.moteur)+" avec ces codes ou ce symptôme.":"Code moteur inconnu : impossible de chercher les pannes déjà vues."}</div>`}
 
-    ${enqueteUtile()?`<div class="carte enq-carte"><b>🔎 Mode enquête (façon Akinator)</b>
-      <p class="petitxt" style="margin:6px 0">L'appli pose les questions les plus utiles une par une, classe les pannes possibles et te dit laquelle est la plus probable.</p>
-      <button class="btn vert" id="enq">Lancer l'enquête →</button></div>`:""}
+    ${enqueteUtile()?`<div class="carte enq-carte"><b>🧭 Mode assisté</b>
+      <p class="petitxt" style="margin:6px 0">L'appli pose les questions et les contrôles les plus utiles un par un, classe les pannes possibles et t'indique la plus probable.</p>
+      <button class="btn vert" id="enq">Lancer le mode assisté →</button></div>`:""}
     <h2>Par où commencer ?</h2>
     ${diag.codes.map((c,i)=>{ const r=window.dtcLire(c,v.label,codesPerso[v.label]); const ro=routePour(c);
       return `<div class="carte">
@@ -268,7 +268,7 @@ function ecranAnalyse(){
   if($("enq")) $("enq").onclick=lancerEnquete;
 }
 
-/* ===================== Mode enquête (façon Akinator) ===================== */
+/* ===================== Mode assisté (pannes classées par probabilité) ===================== */
 function enqueteUtile(){
   if(!window.ENQUETE) return false;
   if(["demarreur","non_demarrage"].includes(diag.symptome)) return true;
@@ -300,7 +300,7 @@ function lancerEnquete(){
   const ctx=ctxEnquete();
   diag.enq = { P: window.ENQUETE.depart(ctx), depart:null, reps:[], exclues:[], forceResultat:false };
   diag.enq.depart = Object.assign({}, diag.enq.P);
-  diag.origine = "Mode enquête";
+  diag.origine = "Mode assisté";
   aller("enquete");
 }
 function recalculerEnquete(){
@@ -323,7 +323,7 @@ function ecranEnquete(){
   const suiv = q.forceResultat ? null : E.suivante(q.P, ctxEnquete(), posees);
   if(!suiv || c[0][1] >= .85) return ecranEnqueteResultat();
   $("app").innerHTML = `
-    <div class="fil">${esc(v.label)} · Mode enquête · question ${q.reps.length+1}</div>
+    <div class="fil">${esc(v.label)} · Mode assisté · question ${q.reps.length+1}</div>
     <div class="carte">
       <div class="petitxt" style="margin-bottom:6px">Pannes les plus probables pour l'instant</div>
       ${barresEnquete(3)}
@@ -370,7 +370,7 @@ function ecranEnqueteResultat(){
   if(!c.length) return ecranEnqueteFin(null);
   const [id,p]=c[0], pa=E.PANNES[id], f=finPanne(id), n=pa.fin?valeurPour(v.label, pa.fin[1]):null;
   $("app").innerHTML = `
-    <div class="fil">${esc(v.label)} · Mode enquête · ${q.reps.length} réponse(s)</div>
+    <div class="fil">${esc(v.label)} · Mode assisté · ${q.reps.length} réponse(s)</div>
     <div class="carte">
       <div class="petitxt">Panne la plus probable${p<.6?" (encore incertaine : fais le contrôle de confirmation)":""}</div>
       <div class="fin-titre">${esc(pa.titre)} – ${Math.round(p*100)} %</div>
@@ -382,18 +382,18 @@ function ecranEnqueteResultat(){
     </div>
     ${c.length>1?`<div class="carte"><div class="petitxt" style="margin-bottom:6px">Autres possibilités</div>${barresEnquete(4).split('<div class="barre">').slice(2).map(x=>'<div class="barre">'+x).join("")}</div>`:""}
     <button class="btn vert" id="cestca">✔ Contrôle fait : c'est bien cette panne</button>
-    <button class="btn rep" id="pasca">✖ Ce n'est pas ça, continuer l'enquête</button>
+    <button class="btn rep" id="pasca">✖ Ce n'est pas ça, continuer</button>
     <button class="btn sec" id="aucune">Aucune de ces pannes</button>
     <div class="ligne"><button class="btn sec petit" id="annul">← Annuler la dernière réponse</button></div>`;
   $("cestca").onclick=()=>ecranEnqueteFin(id);
   $("pasca").onclick=()=>{ q.exclues.push(id); q.forceResultat=false; recalculerEnquete(); ecranEnquete(); window.scrollTo(0,0); };
   $("aucune").onclick=()=>ecranEnqueteFin(null);
-  if($("pasapas")) $("pasapas").onclick=()=>{ diag.arbre=window.ARBRES.find(x=>x.id===pa.etape[0]); diag.pile=[pa.etape[1]]; diag.reponses=[]; diag.origine="Mode enquête → "+pa.titre; aller("etape"); };
+  if($("pasapas")) $("pasapas").onclick=()=>{ diag.arbre=window.ARBRES.find(x=>x.id===pa.etape[0]); diag.pile=[pa.etape[1]]; diag.reponses=[]; diag.origine="Mode assisté → "+pa.titre; aller("etape"); };
   $("annul").onclick=()=>{ q.forceResultat=false; if(q.reps.length) q.reps.pop(); recalculerEnquete(); ecranEnquete(); window.scrollTo(0,0); };
 }
 function compteRenduEnquete(titre, conf, trouvee, com){
   const v=diag.vehicule, L=[], E=window.ENQUETE;
-  L.push("DIAGNOSTIC (mode enquête) – "+new Date().toLocaleString("fr-FR"));
+  L.push("DIAGNOSTIC (mode assisté) – "+new Date().toLocaleString("fr-FR"));
   L.push("Technicien : "+(cfg.nom||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
   L.push("Véhicule : "+v.label+(v.vin?" – VIN "+v.vin:"")+" – moteur "+(v.moteur||"inconnu"));
   if(diag.effet) L.push("Effet client : "+diag.effet);
@@ -407,13 +407,13 @@ function compteRenduEnquete(titre, conf, trouvee, com){
   return L.join("\n");
 }
 function ecranEnqueteFin(id){
-  const v=diag.vehicule, E=window.ENQUETE, titre = id ? E.PANNES[id].titre : "Panne hors liste (mode enquête)";
+  const v=diag.vehicule, E=window.ENQUETE, titre = id ? E.PANNES[id].titre : "Panne hors liste (mode assisté)";
   $("app").innerHTML = `
-    <div class="fil">${esc(v.label)} · Mode enquête</div>
+    <div class="fil">${esc(v.label)} · Mode assisté</div>
     <div class="carte">
       <div class="petitxt">${id?"Panne retenue":"Panne non prévue dans la liste"}</div>
       <div class="fin-titre">${esc(titre)}</div>
-      ${id?"":`<p class="petitxt">Décris ce que tu as trouvé : l'administrateur est prévenu et ajoutera cette panne à l'enquête.</p>`}
+      ${id?"":`<p class="petitxt">Décris ce que tu as trouvé : l'administrateur est prévenu et ajoutera cette panne au mode assisté.</p>`}
       <label class="champ">La panne est-elle confirmée ?</label>
       <select id="selConf">${id?"<option>Oui, panne confirmée</option><option>Pas encore vérifiée</option>":"<option>Oui, panne confirmée</option><option>Pas encore trouvée</option>"}</select>
       <label class="champ" for="txtTrouve">Panne trouvée exactement (élément, fil, valeur)</label>
@@ -422,15 +422,15 @@ function ecranEnqueteFin(id){
       <textarea id="txtCom"></textarea>
     </div>
     <button class="btn vert" id="enreg">Enregistrer le diagnostic</button>
-    <div class="ligne"><button class="btn sec petit" id="retour">← Retour à l'enquête</button></div>`;
+    <div class="ligne"><button class="btn sec petit" id="retour">← Retour au mode assisté</button></div>`;
   $("retour").onclick=()=>{ diag.enq.forceResultat=false; ecranEnquete(); };
   $("enreg").onclick = async ()=>{
     const conf=$("selConf").value, trouvee=$("txtTrouve").value.trim(), com=$("txtCom").value.trim();
     if((/^Oui/.test(conf)||!id) && !trouvee){ toast("Écris la panne trouvée : elle servira aux autres sur ce moteur"); $("txtTrouve").focus(); return; }
-    if(!id) demander("panne", trouvee, "Panne absente du mode enquête – "+(diag.symptome||"")+" – "+(diag.codes.join(" ")||"sans code"));
+    if(!id) demander("panne", trouvee, "Panne absente du mode assisté – "+(diag.symptome||"")+" – "+(diag.codes.join(" ")||"sans code"));
     const h = { id:diag.id, date:new Date().toISOString(), technicien:cfg.nom||"", mode:cfg.mode,
       vehicule:v.label, immat:v.immat||"", vin:v.vin||"", moteur:v.moteur||"", famille:famille(v.moteur), carb:v.carb||"",
-      effet:diag.effet, codes:diag.codes.join(" "), symptomeId:diag.symptome, symptome:"Mode enquête – le moteur ne démarre pas",
+      effet:diag.effet, codes:diag.codes.join(" "), symptomeId:diag.symptome, symptome:"Mode assisté – le moteur ne démarre pas",
       conclusion:titre, confirme:conf, panneTrouvee:trouvee, commentaire:com,
       parcours:compteRenduEnquete(titre,conf,trouvee,com), envoye:false };
     await enregistrerDiag(h, v);
@@ -476,12 +476,20 @@ function blocValeur(m){
 function blocDetails(id, apprenti){
   const d = window.DETAILS && window.DETAILS[id]; if(!d) return "";
   const l = (t,v)=> v?`<p class="det-l"><b>${t} :</b> ${esc(v)}</p>`:"";
-  const corps = `<div class="info i-methode"><b>Comment faire</b>
-    ${l("🧰 Appareil",d.appareil)}${l("🎚️ Réglage",d.reglage)}${l("🔌 Branchement",d.branchement)}
-    ${d.etapes&&d.etapes.length?`<ol class="det-et">${d.etapes.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}
-    ${l("💻 Paramètre diag",d.diag)}${l("📈 Oscilloscope",d.oscillo)}${l("⚠️ Piège",d.piege)}
+  const contenu = x => `${l("🧰 Appareil",x.appareil)}${l("🎚️ Réglage",x.reglage)}${l("🔌 Entre quelles bornes",x.branchement)}
+    ${x.etapes&&x.etapes.length?`<ol class="det-et">${x.etapes.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
+    ${l("💻 Paramètre diag",x.diag)}${l("📈 Oscilloscope",x.oscillo)}${l("⚠️ Piège",x.piege)}`;
+  const onglets = d.demonte ? `<div class="onglets"><button type="button" class="on" onclick="basculeDem(this,0)">🚗 Sur véhicule</button><button type="button" onclick="basculeDem(this,1)">🔧 Pièce démontée</button></div>` : "";
+  const corps = `<div class="info i-methode"><b>Comment faire</b>${onglets}
+    <div class="dem-v">${contenu(d)}</div>${d.demonte?`<div class="dem-d" style="display:none">${contenu(d.demonte)}</div>`:""}
     <p class="petitxt">Méthode générale (proposition) : vérifier la méthode du constructeur.</p></div>`;
   return apprenti ? corps : `<details><summary>Méthode détaillée</summary>${corps}</details>`;
+}
+function basculeDem(btn, i){
+  const box=btn.closest(".i-methode");
+  box.querySelectorAll(".onglets button").forEach((b,k)=>b.classList.toggle("on",k===i));
+  box.querySelector(".dem-v").style.display = i?"none":"";
+  box.querySelector(".dem-d").style.display = i?"":"none";
 }
 
 function ecranEtape(){
