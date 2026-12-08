@@ -330,13 +330,16 @@ function ecranEnquete(){
     </div>
     <div class="carte">
       <div class="question">${esc(suiv.q)}</div>
+      <div id="methEnq">
       ${suiv.aide?`<div class="info i-pourquoi"><b>Comment vérifier</b>${esc(suiv.aide)}</div>`:""}
       ${suiv.det?blocDetails(suiv.det, apprenti):""}
+      </div>
       ${suiv.unite?`<label class="champ" for="valEnq">Ta mesure (facultatif, l'appli choisit la réponse)</label>
         <div class="mesure"><input id="valEnq" inputmode="decimal" placeholder="Valeur trouvée"><span class="u">${esc(suiv.unite)}</span></div>`:""}
     </div>
     <div id="repsEnq">${suiv.reps.map(([id,t])=>`<button class="btn rep" data-r="${id}">${esc(t)}</button>`).join("")}</div>
-    <button class="btn sec" data-r="">Je ne sais pas / je n'ai pas l'appareil</button>
+    <button class="btn sec" id="jsp">🔧 Je ne sais pas : quel contrôle faire ?</button>
+    <button class="btn sec" data-r="" id="passer" style="display:none">Passer cette question (je n'ai pas l'appareil)</button>
     <div class="ligne" style="margin-top:14px">
       ${q.reps.length?`<button class="btn sec petit" id="annul">← Annuler la dernière réponse</button>`:`<button class="btn sec petit" id="annul">← Analyse</button>`}
       <button class="btn sec petit" id="voirRes">Voir le résultat</button>
@@ -345,9 +348,16 @@ function ecranEnquete(){
     const r=E.reponseDepuisValeur(suiv, lireNombre($("valEnq").value));
     document.querySelectorAll("#repsEnq .btn").forEach(b=>{ b.classList.toggle("propose", b.dataset.r===r); const s=b.querySelector(".prop"); if(s) s.remove(); if(b.dataset.r===r) b.insertAdjacentHTML("beforeend",` <span class="prop">✔ proposé</span>`); });
   };
+  $("jsp").onclick=()=>{
+    const m=$("methEnq"); m.querySelectorAll("details").forEach(d=>d.open=true);
+    if(!m.innerText.trim()) m.innerHTML=`<div class="info i-pourquoi"><b>Contrôle à faire</b>${esc(suiv.q)}</div>`;
+    m.classList.add("surbrillance"); m.scrollIntoView({behavior:"smooth",block:"start"});
+    $("jsp").style.display="none"; $("passer").style.display="block";
+    toast("Fais ce contrôle, puis choisis la réponse");
+  };
   document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
     const rep=b.dataset.r||null, val=$("valEnq")?$("valEnq").value.trim():"";
-    const txt = rep ? suiv.reps.find(x=>x[0]===rep)[1] : "Je ne sais pas";
+    const txt = rep ? suiv.reps.find(x=>x[0]===rep)[1] : "Non contrôlé (pas l'appareil)";
     q.reps.push({q:suiv.id, question:suiv.q, rep, texte:txt, valeur:val, unite:suiv.unite||""});
     recalculerEnquete(); ecranEnquete(); window.scrollTo(0,0);
   });
