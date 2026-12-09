@@ -81,7 +81,7 @@ details summary{cursor:pointer;color:var(--bleu);font-weight:600;padding:6px 0}
 .val-ligne .q{font-size:17px;font-weight:600}
 .val-ligne .ind{font-size:15px;color:var(--ambre);margin:3px 0 8px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--encre);color:#fff;
-  padding:12px 18px;border-radius:10px;font-size:17px;z-index:20;max-width:90vw;text-align:center}
+  padding:12px 18px;border-radius:10px;font-size:17px;z-index:60;max-width:90vw;text-align:center}
 .petitxt{font-size:16px;color:var(--doux)}
 @media (min-width:900px){ body{font-size:20px} .question{font-size:26px} .btn.rep{font-size:21px;padding:20px} }
 
@@ -99,6 +99,8 @@ details summary{font-weight:650;cursor:pointer;padding:8px 0}
 .surbrillance{outline:3px solid var(--vert);border-radius:12px}
 .onglets{display:flex;gap:6px;margin:8px 0} .onglets button{flex:1;border:1px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:10px 6px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .onglets button.on{background:var(--bleu);color:#fff}
+.modal-fond{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;overflow:auto;padding:16px 10px 120px}
+.modal{max-width:620px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -110,14 +112,15 @@ details summary{font-weight:650;cursor:pointer;padding:8px 0}
 <nav>
   <button data-ecran="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
   <button data-ecran="historique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
+  <button data-contact="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>Aide</button>
   <button data-ecran="valeurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Admin</button>
   <button data-ecran="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
 </nav>
-<script src="config.js?v=17"></script>
-<script src="data.js?v=17"></script>
-<script src="dtc.js?v=17"></script>
-<script src="details.js?v=17"></script>
-<script src="akin.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="config.js?v=18"></script>
+<script src="data.js?v=18"></script>
+<script src="dtc.js?v=18"></script>
+<script src="details.js?v=18"></script>
+<script src="akin.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

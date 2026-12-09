@@ -69,11 +69,75 @@ function aller(e){
   ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages})[e]();
   window.scrollTo(0,0);
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("nav button[data-ecran]").forEach(b=>b.onclick=()=>{
   if(diag && (ecranCourant==="etape"||ecranCourant==="enquete") && !confirm("Quitter le diagnostic en cours ?")) return;
   if(ecranCourant==="etape"||ecranCourant==="enquete") diag=null;
   aller(b.dataset.ecran);
 });
+
+/* ===================== Contact : demande d'aide ou d'information ===================== */
+function contexteContact(){
+  const L=[]; let v=null;
+  if(diag && diag.vehicule){
+    v=diag.vehicule;
+    const sym=window.ARBRES.find(x=>x.id===diag.symptome);
+    if(sym) L.push("Effet client : "+sym.titre+(diag.effet?" – "+diag.effet:""));
+    else if(diag.effet) L.push("Effet client : "+diag.effet);
+    if(diag.codes.length) L.push("Codes : "+diag.codes.join(" "));
+    if(diag.enq && diag.enq.reps.length) L.push("Mode assisté : "+diag.enq.reps.map(r=>r.question+" → "+r.texte+(r.valeur?" ("+r.valeur+" "+r.unite+")":"")).join(" | "));
+    if(diag.reponses && diag.reponses.length) L.push("Contrôles : "+diag.reponses.map(r=>r.q+" → "+r.reponse+(r.valeur?" ("+r.valeur+" "+r.unite+")":"")).join(" | "));
+  } else {
+    try{ v=vehiculeCourant(); }catch(e){}
+    if(brouillon.effet) L.push("Effet client : "+brouillon.effet);
+    if(brouillon.codes) L.push("Codes : "+brouillon.codes);
+  }
+  return {v, texte:L.join("\n")};
+}
+function ouvrirContact(){
+  const c=contexteContact(), v=c.v||{};
+  const fond=document.createElement("div"); fond.className="modal-fond";
+  fond.innerHTML=`<div class="modal carte">
+    <h2 style="margin-top:0">📩 Demander de l'aide</h2>
+    <p class="petitxt">Ta demande est envoyée à l'administrateur de l'appli, qui cherche l'information dans la documentation constructeur et te répond.</p>
+    <label class="champ" for="ctType">Ta demande</label>
+    <select id="ctType"><option value="info">Besoin d'une information (valeur, schéma, méthode…)</option><option value="panne">Aide pour trouver la panne</option><option value="autre">Autre (bug, idée…)</option></select>
+    <label class="champ" for="ctPrenom">Prénom (obligatoire)</label><input id="ctPrenom" value="${esc(cfg.prenom||"")}">
+    <label class="champ" for="ctNom">Nom (obligatoire)</label><input id="ctNom" value="${esc(cfg.nomFamille||"")}">
+    <label class="champ" for="ctGarage">Garage (facultatif)</label><input id="ctGarage" value="${esc(cfg.garage||"")}">
+    <label class="champ" for="ctJoindre">Téléphone ou e-mail pour te répondre (obligatoire)</label><input id="ctJoindre" value="${esc(cfg.joindre||"")}" inputmode="email" placeholder="06… ou adresse e-mail">
+    <label class="champ" for="ctIdent">Immatriculation ou VIN (obligatoire)</label><input id="ctIdent" value="${esc(v.immat||v.vin||"")}" placeholder="AB-123-CD ou 17 caractères">
+    <label class="champ" for="ctVeh">Véhicule (marque, modèle, moteur)</label><input id="ctVeh" value="${esc(v.label&&!/^sans immat/.test(v.label)?v.label:[v.marque,v.modele,v.moteur].filter(Boolean).join(" "))}">
+    <label class="champ" for="ctMsg">Ton message (obligatoire)</label><textarea id="ctMsg" placeholder="ex. il me faut la valeur de résistance des bougies de préchauffage / je ne trouve pas pourquoi le moteur cale à chaud…"></textarea>
+    ${c.texte?`<label class="champ">Joint automatiquement (diagnostic en cours)</label><pre class="cr petitxt" style="max-height:140px;overflow:auto">${esc(c.texte)}</pre>`:""}
+    <button class="btn vert" id="ctEnvoyer">Envoyer la demande</button>
+    <button class="btn sec" id="ctFermer">Fermer</button>
+  </div>`;
+  document.body.appendChild(fond);
+  const fermer=()=>fond.remove();
+  fond.onclick=e=>{ if(e.target===fond) fermer(); };
+  $("ctFermer").onclick=fermer;
+  $("ctEnvoyer").onclick=async()=>{
+    const g=id=>$(id).value.trim();
+    const prenom=g("ctPrenom"), nom=g("ctNom"), joindre=g("ctJoindre"), ident=norm(g("ctIdent")), msg=g("ctMsg");
+    if(!prenom){ toast("Prénom obligatoire"); $("ctPrenom").focus(); return; }
+    if(!nom){ toast("Nom obligatoire"); $("ctNom").focus(); return; }
+    if(!joindre){ toast("Indique un téléphone ou un e-mail pour la réponse"); $("ctJoindre").focus(); return; }
+    if(ident.length<4){ toast("Immatriculation ou VIN obligatoire"); $("ctIdent").focus(); return; }
+    if(!msg){ toast("Écris ton message"); $("ctMsg").focus(); return; }
+    cfg.prenom=prenom; cfg.nomFamille=nom; cfg.nom=[prenom,nom.toUpperCase()].join(" "); cfg.garage=g("ctGarage"); cfg.joindre=joindre; enregistrerCfg();
+    const estVin=ident.length===17, immat=estVin?"":(/^[A-Z]{2}\d{3}[A-Z]{2}$/.test(ident)?ident.slice(0,2)+"-"+ident.slice(2,5)+"-"+ident.slice(5):ident);
+    const type={info:"contact – information",panne:"contact – aide panne",autre:"contact – autre"}[$("ctType").value];
+    const d={action:"demande", type, element:msg.slice(0,80),
+      detail:"Message : "+msg+"\nRépondre à : "+joindre+(c.texte?"\n\n"+c.texte:""),
+      vehicule:g("ctVeh")||(v.label||""), immat, vin:estVin?ident:(v.vin||""), moteur:v.moteur||"", technicien:identite()+" ("+joindre+")"};
+    if(!cfg.url){ toast("Serveur non configuré : demande non envoyée"); return; }
+    $("ctEnvoyer").disabled=true; $("ctEnvoyer").textContent="Envoi…";
+    try{ const r=await apiPost(d); if(r&&r.ok){ toast("Demande envoyée : tu seras recontacté"); fermer(); return; } }catch(e){}
+    $("ctEnvoyer").disabled=false; $("ctEnvoyer").textContent="Envoyer la demande";
+    toast("Envoi impossible : vérifie la connexion et réessaie");
+  };
+}
+document.querySelectorAll("nav button[data-contact]").forEach(b=>b.onclick=ouvrirContact);
 
 /* ===================== Véhicule ===================== */
 function trouverVehicule(saisie){
