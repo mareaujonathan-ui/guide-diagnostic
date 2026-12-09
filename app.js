@@ -139,9 +139,9 @@ function ecranAccueil(){
       </div>
     </div>
 
-    <h2>3. Les codes défauts</h2>
+    <h2>3. Les codes défauts <span class="petitxt">(facultatif)</span></h2>
     <div class="carte">
-      <label class="champ" style="margin-top:0" for="codes">Codes lus à la valise (laisser vide s'il n'y en a pas)</label>
+      <label class="champ" style="margin-top:0" for="codes">Codes lus à la valise, s'il y en a</label>
       <textarea id="codes" placeholder="ex. P0335 31  P0562" style="min-height:60px">${esc(b.codes||"")}</textarea>
       <div id="codesInfo"></div>
     </div>
@@ -200,7 +200,7 @@ function ecranAccueil(){
       if(v.horsParc) v.label = v.label.replace(/^sans immat\./, v.immat || ("VIN "+v.vin));
     }
     const codes = window.dtcNormaliser(b.codes);
-    if(!b.symptome && !codes.length){ toast("Choisis un symptôme ou saisis un code défaut"); return; }
+    if(!b.symptome && !codes.length){ toast("Choisis un effet client (les codes défauts sont facultatifs)"); return; }
     if(v.horsParc && !v.moteur){ if(!confirm("Sans code moteur, l'appli ne pourra pas te montrer les pannes déjà vues sur ce moteur. Continuer quand même ?")) return; }
     diag = { id: Date.now().toString(36), debut:new Date().toISOString(), vehicule:v, effet:(b.effet||"").trim(), symptome:b.symptome||"", codes, arbre:null, pile:[], reponses:[] };
     aller("analyse");
