@@ -47,13 +47,15 @@ async function synchroniser(silencieux){
 
 /* ===================== Demandes d'information à l'administrateur ===================== */
 let demandesEnvoyees = LS.get("demandes", {});
+function identite(){ return [cfg.nom, cfg.garage].filter(Boolean).join(" – "); }
 async function demander(type, element, detail){
   if(!diag || !diag.vehicule) return;
   const v = diag.vehicule;
   const cle = [type, element, v.moteur||v.label].join("|");
   if(demandesEnvoyees[cle]) return;
   demandesEnvoyees[cle] = Date.now(); LS.set("demandes", demandesEnvoyees);
-  const d = { action:"demande", type, element, detail:detail||"", vehicule:v.label, immat:v.immat||"", vin:v.vin||"", moteur:v.moteur||"", technicien:cfg.nom||"" };
+  const d = { action:"demande", type, element, detail:detail||"", vehicule:v.label, immat:v.immat||"", vin:v.vin||"", moteur:v.moteur||"", technicien:identite() };
+  if(!d.immat && !d.vin) return;
   if(!cfg.url) return;
   try{ await apiPost(d); }catch(e){ delete demandesEnvoyees[cle]; LS.set("demandes", demandesEnvoyees); }
 }
@@ -108,8 +110,10 @@ function ecranAccueil(){
         <button data-m="apprenti" class="${cfg.mode!=="atelier"?"on":""}">Mode Apprenti</button>
         <button data-m="atelier" class="${cfg.mode==="atelier"?"on":""}">Mode Atelier</button>
       </div>
-      <label class="champ" for="txtNom">Ton nom</label>
+      <label class="champ" for="txtNom">Ton nom (obligatoire)</label>
       <input id="txtNom" value="${esc(cfg.nom)}" placeholder="Prénom NOM">
+      <label class="champ" for="txtGarage">Ton garage (obligatoire)</label>
+      <input id="txtGarage" value="${esc(cfg.garage||"")}" placeholder="Nom du garage, ville">
     </div>
 
     <h2>1. Le véhicule</h2>
@@ -143,6 +147,7 @@ function ecranAccueil(){
 
   document.querySelectorAll("#bascMode button").forEach(x=>x.onclick=()=>{ cfg.mode=x.dataset.m; enregistrerCfg(); ecranAccueil(); });
   $("txtNom").onchange = e=>{ cfg.nom=e.target.value.trim(); enregistrerCfg(); };
+  $("txtGarage").onchange = e=>{ cfg.garage=e.target.value.trim(); enregistrerCfg(); };
   const majVeh = ()=>{
     b.ident = $("ident").value; LS.set("brouillon",b);
     const p = trouverVehicule(b.ident);
@@ -178,9 +183,18 @@ function ecranAccueil(){
   });
   majVeh();
   $("lancer").onclick = ()=>{
-    cfg.nom=$("txtNom").value.trim(); enregistrerCfg();
+    cfg.nom=$("txtNom").value.trim(); cfg.garage=$("txtGarage").value.trim(); enregistrerCfg();
+    if(!cfg.nom){ toast("Écris ton nom : il est obligatoire"); $("txtNom").focus(); return; }
+    if(!cfg.garage){ toast("Écris le nom de ton garage : il est obligatoire"); $("txtGarage").focus(); return; }
     const v = vehiculeCourant();
     if(!v){ toast("Saisis l'immatriculation ou le VIN"); $("ident").focus(); return; }
+    if(!v.immat && !v.vin){
+      let s = prompt("L'immatriculation ou le numéro de série (VIN) est obligatoire.\nSaisis l'un ou l'autre :","");
+      s = norm(s||"");
+      if(s.length<4){ toast("Diagnostic impossible sans immatriculation ou VIN"); $("ident").focus(); return; }
+      if(s.length===17) v.vin=s; else v.immat=s.length===7&&/^[A-Z]{2}\d{3}[A-Z]{2}$/.test(s)?s.slice(0,2)+"-"+s.slice(2,5)+"-"+s.slice(5):s;
+      if(v.horsParc) v.label = v.label.replace(/^sans immat\./, v.immat || ("VIN "+v.vin));
+    }
     const codes = window.dtcNormaliser(b.codes);
     if(!b.symptome && !codes.length){ toast("Choisis un symptôme ou saisis un code défaut"); return; }
     if(v.horsParc && !v.moteur){ if(!confirm("Sans code moteur, l'appli ne pourra pas te montrer les pannes déjà vues sur ce moteur. Continuer quand même ?")) return; }
@@ -394,7 +408,7 @@ function ecranEnqueteResultat(){
 function compteRenduEnquete(titre, conf, trouvee, com){
   const v=diag.vehicule, L=[], E=window.ENQUETE;
   L.push("DIAGNOSTIC (mode assisté) – "+new Date().toLocaleString("fr-FR"));
-  L.push("Technicien : "+(cfg.nom||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
+  L.push("Technicien : "+(identite()||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
   L.push("Véhicule : "+v.label+(v.vin?" – VIN "+v.vin:"")+" – moteur "+(v.moteur||"inconnu"));
   if(diag.effet) L.push("Effet client : "+diag.effet);
   if(diag.codes.length) L.push("Codes défauts : "+diag.codes.map(c=>{const r=window.dtcLire(c,v.label,codesPerso[v.label]);return c+(r.libelle?" ("+r.libelle+")":"");}).join(" ; "));
@@ -428,7 +442,7 @@ function ecranEnqueteFin(id){
     const conf=$("selConf").value, trouvee=$("txtTrouve").value.trim(), com=$("txtCom").value.trim();
     if((/^Oui/.test(conf)||!id) && !trouvee){ toast("Écris la panne trouvée : elle servira aux autres sur ce moteur"); $("txtTrouve").focus(); return; }
     if(!id) demander("panne", trouvee, "Panne absente du mode assisté – "+(diag.symptome||"")+" – "+(diag.codes.join(" ")||"sans code"));
-    const h = { id:diag.id, date:new Date().toISOString(), technicien:cfg.nom||"", mode:cfg.mode,
+    const h = { id:diag.id, date:new Date().toISOString(), technicien:identite(), mode:cfg.mode,
       vehicule:v.label, immat:v.immat||"", vin:v.vin||"", moteur:v.moteur||"", famille:famille(v.moteur), carb:v.carb||"",
       effet:diag.effet, codes:diag.codes.join(" "), symptomeId:diag.symptome, symptome:"Mode assisté – le moteur ne démarre pas",
       conclusion:titre, confirme:conf, panneTrouvee:trouvee, commentaire:com,
@@ -556,7 +570,7 @@ function ecranEtape(){
 function compteRendu(f, conf, trouvee, com){
   const v=diag.vehicule, L=[];
   L.push("DIAGNOSTIC – "+new Date().toLocaleString("fr-FR"));
-  L.push("Technicien : "+(cfg.nom||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
+  L.push("Technicien : "+(identite()||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
   L.push("Véhicule : "+v.label+(v.vin?" – VIN "+v.vin:"")+" – moteur "+(v.moteur||"inconnu"));
   if(diag.effet) L.push("Effet client : "+diag.effet);
   if(diag.codes.length) L.push("Codes défauts : "+diag.codes.map(c=>{const r=window.dtcLire(c,v.label,codesPerso[v.label]);return c+(r.libelle?" ("+r.libelle+")":"");}).join(" ; "));
@@ -595,7 +609,7 @@ function ecranFin(f, fid){
   $("enreg").onclick = async ()=>{
     const conf=$("selConf").value, trouvee=$("txtTrouve").value.trim(), com=$("txtCom").value.trim();
     if(/^Oui/.test(conf) && !trouvee){ toast("Écris la panne trouvée : elle servira aux autres sur ce moteur"); $("txtTrouve").focus(); return; }
-    const h = { id:diag.id, date:new Date().toISOString(), technicien:cfg.nom||"", mode:cfg.mode,
+    const h = { id:diag.id, date:new Date().toISOString(), technicien:identite(), mode:cfg.mode,
       vehicule:v.label, immat:v.immat||"", vin:v.vin||"", moteur:v.moteur||"", famille:famille(v.moteur), carb:v.carb||"",
       effet:diag.effet, codes:diag.codes.join(" "), symptomeId:diag.symptome, symptome:diag.arbre.titre,
       conclusion:f.titre, confirme:conf, panneTrouvee:trouvee, commentaire:com,
