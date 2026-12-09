@@ -47,6 +47,7 @@ async function synchroniser(silencieux){
 
 /* ===================== Demandes d'information à l'administrateur ===================== */
 let demandesEnvoyees = LS.get("demandes", {});
+if(cfg.nom && !cfg.prenom && !cfg.nomFamille){ const p=String(cfg.nom).trim().split(/\s+/); cfg.prenom=p.shift()||""; cfg.nomFamille=p.join(" "); }
 function identite(){ return [cfg.nom, cfg.garage].filter(Boolean).join(" – "); }
 async function demander(type, element, detail){
   if(!diag || !diag.vehicule) return;
@@ -110,9 +111,11 @@ function ecranAccueil(){
         <button data-m="apprenti" class="${cfg.mode!=="atelier"?"on":""}">Mode Apprenti</button>
         <button data-m="atelier" class="${cfg.mode==="atelier"?"on":""}">Mode Atelier</button>
       </div>
+      <label class="champ" for="txtPrenom">Ton prénom (obligatoire)</label>
+      <input id="txtPrenom" value="${esc(cfg.prenom||"")}" placeholder="Prénom" autocomplete="given-name">
       <label class="champ" for="txtNom">Ton nom (obligatoire)</label>
-      <input id="txtNom" value="${esc(cfg.nom)}" placeholder="Prénom NOM">
-      <label class="champ" for="txtGarage">Ton garage (obligatoire)</label>
+      <input id="txtNom" value="${esc(cfg.nomFamille||"")}" placeholder="NOM" autocomplete="family-name">
+      <label class="champ" for="txtGarage">Ton garage (facultatif)</label>
       <input id="txtGarage" value="${esc(cfg.garage||"")}" placeholder="Nom du garage, ville">
     </div>
 
@@ -146,7 +149,8 @@ function ecranAccueil(){
     <button class="btn vert" id="lancer">Lancer le diagnostic</button>`;
 
   document.querySelectorAll("#bascMode button").forEach(x=>x.onclick=()=>{ cfg.mode=x.dataset.m; enregistrerCfg(); ecranAccueil(); });
-  $("txtNom").onchange = e=>{ cfg.nom=e.target.value.trim(); enregistrerCfg(); };
+  const majNom = ()=>{ cfg.prenom=$("txtPrenom").value.trim(); cfg.nomFamille=$("txtNom").value.trim(); cfg.nom=[cfg.prenom, cfg.nomFamille.toUpperCase()].filter(Boolean).join(" "); enregistrerCfg(); };
+  $("txtPrenom").onchange = majNom; $("txtNom").onchange = majNom;
   $("txtGarage").onchange = e=>{ cfg.garage=e.target.value.trim(); enregistrerCfg(); };
   const majVeh = ()=>{
     b.ident = $("ident").value; LS.set("brouillon",b);
@@ -183,9 +187,9 @@ function ecranAccueil(){
   });
   majVeh();
   $("lancer").onclick = ()=>{
-    cfg.nom=$("txtNom").value.trim(); cfg.garage=$("txtGarage").value.trim(); enregistrerCfg();
-    if(!cfg.nom){ toast("Écris ton nom : il est obligatoire"); $("txtNom").focus(); return; }
-    if(!cfg.garage){ toast("Écris le nom de ton garage : il est obligatoire"); $("txtGarage").focus(); return; }
+    majNom(); cfg.garage=$("txtGarage").value.trim(); enregistrerCfg();
+    if(!cfg.prenom){ toast("Écris ton prénom : il est obligatoire"); $("txtPrenom").focus(); return; }
+    if(!cfg.nomFamille){ toast("Écris ton nom : il est obligatoire"); $("txtNom").focus(); return; }
     const v = vehiculeCourant();
     if(!v){ toast("Saisis l'immatriculation ou le VIN"); $("ident").focus(); return; }
     if(!v.immat && !v.vin){
