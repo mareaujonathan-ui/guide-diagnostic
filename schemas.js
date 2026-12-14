@@ -141,7 +141,7 @@ window.SCHEMAS = {
     const s = SCHEMAS[cle]; if(!s) return "";
     const esc = t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     return `<div class="sch">
-      ${sansTitre?"":`<div class="osc-t">🔌 ${esc(s.titre)}</div>`}
+      ${sansTitre?"":`<div class="osc-t">${esc(s.titre)}</div>`}
       <svg viewBox="0 0 360 225" class="sch-svg" role="img" aria-label="schéma ${esc(s.titre)}" font-family="system-ui,sans-serif">${s.svg()}</svg>
       <ol class="sch-pts">${s.points.map(([n,t,e])=>`<li class="${etape&&e===etape?"ici":""}"><span class="sch-n">${n}</span>${esc(t)}${etape&&e===etape?" <b>← contrôle en cours</b>":""}</li>`).join("")}</ol>
       <div class="petitxt">Schéma de principe (proposition) : câblage réel, couleurs de fils et numéros de broches sur le schéma électrique du constructeur.</div>

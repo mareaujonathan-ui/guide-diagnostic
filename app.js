@@ -97,7 +97,7 @@ function ouvrirContact(){
   const c=contexteContact(), v=c.v||{};
   const fond=document.createElement("div"); fond.className="modal-fond";
   fond.innerHTML=`<div class="modal carte">
-    <h2 style="margin-top:0">📩 Demander de l'aide</h2>
+    <h2 style="margin-top:0">Demander de l'aide</h2>
     <p class="petitxt">Ta demande est envoyée à l'administrateur de l'appli, qui cherche l'information dans la documentation constructeur et te répond.</p>
     <label class="champ" for="ctType">Ta demande</label>
     <select id="ctType"><option value="info">Besoin d'une information (valeur, schéma, méthode…)</option><option value="panne">Aide pour trouver la panne</option><option value="autre">Autre (bug, idée…)</option></select>
@@ -332,7 +332,7 @@ function ecranAnalyse(){
         ${h.commentaire?`<p style="margin:6px 0 0">${esc(h.commentaire)}</p>`:""}
       </div>`).join("") : `<div class="carte petitxt">${v.moteur?"Aucun diagnostic enregistré pour l'instant sur le moteur "+esc(v.moteur)+" avec ces codes ou ce symptôme.":"Code moteur inconnu : impossible de chercher les pannes déjà vues."}</div>`}
 
-    ${enqueteUtile()?`<div class="carte enq-carte"><b>🧭 Mode assisté</b>
+    ${enqueteUtile()?`<div class="carte enq-carte"><b>Mode assisté</b>
       <p class="petitxt" style="margin:6px 0">L'appli pose les questions et les contrôles les plus utiles un par un, classe les pannes possibles et t'indique la plus probable.</p>
       <button class="btn vert" id="enq">Lancer le mode assisté →</button></div>`:""}
     <h2>Par où commencer ?</h2>
@@ -423,7 +423,7 @@ function ecranEnquete(){
         <div class="mesure"><input id="valEnq" inputmode="decimal" placeholder="Valeur trouvée"><span class="u">${esc(suiv.unite)}</span></div>`:""}
     </div>
     <div id="repsEnq">${suiv.reps.map(([id,t])=>`<button class="btn rep" data-r="${id}">${esc(t)}</button>`).join("")}</div>
-    <button class="btn sec" id="jsp">🔧 Je ne sais pas : quel contrôle faire ?</button>
+    <button class="btn sec" id="jsp">Je ne sais pas : quel contrôle faire ?</button>
     <button class="btn sec" data-r="" id="passer" style="display:none">Passer cette question (je n'ai pas l'appareil)</button>
     <div class="ligne" style="margin-top:14px">
       ${q.reps.length?`<button class="btn sec petit" id="annul">← Annuler la dernière réponse</button>`:`<button class="btn sec petit" id="annul">← Analyse</button>`}
@@ -559,21 +559,28 @@ function blocValeur(m){
 }
 /* Méthode détaillée (details.js) : dépliée en mode Apprenti, repliée en mode Atelier */
 function blocDetails(id, apprenti){
-  const d = window.DETAILS && window.DETAILS[id]; if(!d) return "";
-  const l = (t,v)=> v?`<p class="det-l"><b>${t} :</b> ${esc(v)}</p>`:"";
-  const contenu = x => `${l("🧰 Appareil",x.appareil)}${l("🎚️ Réglage",x.reglage)}${l("🔌 Entre quelles bornes",x.branchement)}
-    ${x.etapes&&x.etapes.length?`<ol class="det-et">${x.etapes.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
-    ${l("💻 Paramètre diag",x.diag)}${l("📈 Oscilloscope",x.oscillo)}${l("⚠️ Piège",x.piege)}`;
-  const onglets = d.demonte ? `<div class="onglets"><button type="button" class="on" onclick="basculeDem(this,0)">🚗 Sur véhicule</button><button type="button" onclick="basculeDem(this,1)">🔧 Pièce démontée</button></div>` : "";
-  const corps = `<div class="info i-methode"><b>Comment faire</b>${onglets}
-    <div class="dem-v">${contenu(d)}</div>${d.demonte?`<div class="dem-d" style="display:none">${contenu(d.demonte)}</div>`:""}
-    ${window.SCHEMAS && window.SCHEMAS.PAR_ETAPE[id] ? `<details class="osc-det"><summary>🔌 Voir le schéma et les points de mesure</summary>${window.SCHEMAS.pourEtape(id)}</details>` : ""}
-    ${window.OSCILLO && window.OSCILLO.PAR_ETAPE[id] ? `<details class="osc-det"><summary>📈 Voir les oscillogrammes (bon / mauvais signal)</summary>${window.OSCILLO.pourEtape(id)}</details>` : ""}
-    <p class="petitxt">Méthode générale (proposition) : vérifier la méthode du constructeur.</p></div>`;
+  const d = window.DETAILS && window.DETAILS[id];
+  const c = apprenti && window.COURS ? window.COURS.pour(id) : null;
+  if(!d && !c) return "";
+  const ligne = (t,v)=> v?`<tr><th>${t}</th><td>${esc(v)}</td></tr>`:"";
+  const methode = x => `<table class="man-tab">${ligne("Appareil",x.appareil)}${ligne("Réglage",x.reglage)}${ligne("Entre quelles bornes",x.branchement)}</table>
+    ${x.etapes&&x.etapes.length?`<h4 class="man-h">Déroulé</h4><ol class="man-ol">${x.etapes.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
+    ${x.diag?`<h4 class="man-h">Paramètre à lire au diagnostic</h4><p class="man-p">${esc(x.diag)}</p>`:""}
+    ${x.oscillo?`<h4 class="man-h">À l'oscilloscope</h4><p class="man-p">${esc(x.oscillo)}</p>`:""}
+    ${x.piege?`<div class="man-vig"><b>Point de vigilance</b>${esc(x.piege)}</div>`:""}`;
+  const cours = c ? `<div class="man-band">Rappel de technologie – ${esc(c.titre)}</div>
+    <table class="man-tab man-cours">${ligne("Rôle",c.role)}${ligne("Constitution",c.constitution)}${ligne("Fonctionnement",c.fonctionnement)}</table>
+    ${c.reperes&&c.reperes.length?`<table class="man-tab man-val"><tr><th colspan="2" class="man-th2">Valeurs repères (ordre de grandeur)</th></tr>${c.reperes.map(r=>`<tr><td>${esc(r[0])}</td><td class="man-v">${esc(r[1])}</td></tr>`).join("")}</table>`:""}` : "";
+  const onglets = d && d.demonte ? `<div class="onglets"><button type="button" class="on" onclick="basculeDem(this,0)">Sur véhicule</button><button type="button" onclick="basculeDem(this,1)">Pièce démontée</button></div>` : "";
+  const meth = d ? `<div class="man-band">Méthode de contrôle</div>${onglets}
+    <div class="dem-v">${methode(d)}</div>${d.demonte?`<div class="dem-d" style="display:none">${methode(d.demonte)}</div>`:""}
+    ${window.SCHEMAS && window.SCHEMAS.PAR_ETAPE[id] ? `<details class="osc-det"><summary>Schéma et points de mesure</summary>${window.SCHEMAS.pourEtape(id)}</details>` : ""}
+    ${window.OSCILLO && window.OSCILLO.PAR_ETAPE[id] ? `<details class="osc-det"><summary>Oscillogrammes : bon et mauvais signal</summary>${window.OSCILLO.pourEtape(id)}</details>` : ""}` : "";
+  const corps = `<div class="man">${cours}${meth}<p class="man-src">Méthode générale (proposition) : vérifier la méthode et les valeurs du constructeur.</p></div>`;
   return apprenti ? corps : `<details><summary>Méthode détaillée</summary>${corps}</details>`;
 }
 function basculeDem(btn, i){
-  const box=btn.closest(".i-methode");
+  const box=btn.closest(".man");
   box.querySelectorAll(".onglets button").forEach((b,k)=>b.classList.toggle("on",k===i));
   box.querySelector(".dem-v").style.display = i?"none":"";
   box.querySelector(".dem-d").style.display = i?"":"none";
@@ -591,7 +598,7 @@ function ecranEtape(){
     <div class="fil">${esc(diag.vehicule.label)} · ${esc(a.titre)} · étape ${diag.pile.length}</div>
     <div class="carte">
       <div class="question">${esc(e.q)}</div>
-      ${e.outil?`<div class="outil">🔧 ${esc(e.outil)}</div>`:""}
+      ${e.outil?`<div class="outil"><b>Outillage :</b> ${esc(e.outil)}</div>`:""}
       ${e.secu?`<div class="info i-secu"><b>Sécurité</b>${esc(e.secu)}</div>`:""}
       ${e.pourquoi?(apprenti?`<div class="info i-pourquoi"><b>Pourquoi ce contrôle ?</b>${esc(e.pourquoi)}</div>`:`<details><summary>Pourquoi ce contrôle ?</summary><div class="info i-pourquoi">${esc(e.pourquoi)}</div></details>`):""}
       ${blocDetails(id, apprenti)}
@@ -718,7 +725,7 @@ function afficherCR(cr){
 function ecranHistorique(){
   const nonEnv = historique.filter(h=>!h.envoye).length;
   $("app").innerHTML = `<h2>Historique</h2>
-    <button class="btn sec" id="ouvSuivi">📊 Suivi de progression des apprentis</button>
+    <button class="btn sec" id="ouvSuivi">Suivi de progression des apprentis</button>
     ${nonEnv && cfg.url?`<button class="btn sec" id="renv">Envoyer les ${nonEnv} diagnostic(s) en attente</button>`:""}
     ${historique.length? historique.map((h,i)=>`
       <div class="carte">
@@ -787,7 +794,7 @@ function bilanApprenti(p){
 }
 function ecranSuivi(){
   const D = donneesSuivi(), pc=(a,b)=>b?Math.round(100*a/b)+" %":"—";
-  $("app").innerHTML = `<h2>📊 Suivi de progression</h2>
+  $("app").innerHTML = `<h2>Suivi de progression</h2>
     <p class="petitxt">Diagnostics faits en mode Apprenti, sur cet appareil et partagés. Indicateurs proposés par l'application (proposition), à rapprocher des compétences du référentiel.</p>
     ${D.length? D.map((p,i)=>`<div class="carte">
       <div class="ligne" style="justify-content:space-between"><b>${esc(p.nom)}</b><span class="tag">${esc(p.formation||"formation non précisée")}</span></div>
@@ -864,7 +871,7 @@ function ecranValeurs(){
 /* ===================== Réglages ===================== */
 function ecranAtlas(){
   const O=window.OSCILLO;
-  $("app").innerHTML = `<h2>📈 Atlas des oscillogrammes</h2>
+  $("app").innerHTML = `<h2>Atlas des oscillogrammes</h2>
     <p class="petitxt">Bon signal et signaux défectueux pour les capteurs et actionneurs les plus contrôlés. Touche un signal pour l'ouvrir.</p>
     ${Object.keys(O.ATLAS).map(k=>`<details class="carte osc-det"><summary>${esc(O.ATLAS[k].titre)}</summary>${O.html(k,true)}</details>`).join("")}
     <button class="btn sec" id="retAtlas">← Réglages</button>`;
@@ -872,7 +879,7 @@ function ecranAtlas(){
 }
 function ecranSchemas(){
   const S=window.SCHEMAS;
-  $("app").innerHTML = `<h2>🔌 Schémas de circuits</h2>
+  $("app").innerHTML = `<h2>Schémas de circuits</h2>
     <p class="petitxt">Schémas de principe avec les points de mesure numérotés et la valeur attendue. Touche un circuit pour l'ouvrir.</p>
     ${Object.keys(S.SCHEMAS).map(k=>`<details class="carte osc-det"><summary>${esc(S.SCHEMAS[k].titre)}</summary>${S.html(k,null,true)}</details>`).join("")}
     <button class="btn sec" id="retSch">← Réglages</button>`;
@@ -880,8 +887,8 @@ function ecranSchemas(){
 }
 function ecranReglages(){
   $("app").innerHTML = `<h2>Réglages</h2>
-    <button class="btn sec" id="ouvSch">🔌 Schémas de circuits</button>
-    <button class="btn sec" id="ouvAtlas">📈 Atlas des oscillogrammes</button>
+    <button class="btn sec" id="ouvSch">Schémas de circuits</button>
+    <button class="btn sec" id="ouvAtlas">Atlas des oscillogrammes</button>
     <div class="carte">
       <label class="champ" style="margin-top:0" for="url">Adresse de la feuille Google (application Web Apps Script)</label>
       <input id="url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec">

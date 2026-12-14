@@ -111,6 +111,19 @@ details summary{font-weight:650;cursor:pointer;padding:8px 0}
 .sch-n{display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#f59e0b;color:#fff;font-weight:800;margin-right:8px}
 .suivi-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .suivi-grille div{background:#f1f5f9;border-radius:10px;padding:10px;text-align:center} .suivi-grille b{display:block;font-size:22px;color:var(--bleu)} .suivi-grille span{font-size:14px;color:var(--doux)}
+.man{font-family:"DejaVu Sans",Verdana,"Segoe UI",sans-serif;margin:12px 0;border:1px solid #b9c6d6;border-radius:4px;padding:0 0 8px;background:#fff}
+.man-band{background:#1f5ca8;color:#fff;font-weight:700;font-size:16px;padding:7px 12px;margin:0 0 8px}
+.man .man-band:not(:first-child){margin-top:14px}
+.man-tab{width:calc(100% - 24px);margin:0 12px 8px;border-collapse:collapse;font-size:16px}
+.man-tab th,.man-tab td{border:1px solid #b9c6d6;padding:6px 8px;vertical-align:top;text-align:left}
+.man-tab th{background:#eaf0f8;color:#1f3f6b;width:32%;font-weight:700}
+.man-cours th,.man-cours td{display:block;width:auto!important;border-bottom:none} .man-cours tr:last-child td{border-bottom:1px solid #b9c6d6} .man-cours th{padding:4px 8px}
+.man-th2{width:auto!important;text-align:center!important} .man-v{font-weight:700;white-space:nowrap}
+.man-h{color:#1f5ca8;font-size:16px;margin:10px 12px 4px} .man-ol{margin:0 12px 6px;padding-left:24px;font-size:16px} .man-ol li{margin:3px 0}
+.man-p{margin:0 12px 6px;font-size:16px}
+.man-vig{margin:8px 12px;border:1px solid #c2410c;border-left-width:4px;padding:8px 10px;font-size:15px;background:#fff7ed} .man-vig b{display:block;color:#c2410c;font-size:14px;text-transform:uppercase;letter-spacing:.4px}
+.man-src{margin:6px 12px 0;font-size:13px;color:#555}
+.man .onglets{margin:0 12px 8px} .man .onglets button{border-radius:3px;font-family:inherit} .man .osc-det{margin:4px 12px}
 </style>
 </head>
 <body>
@@ -126,13 +139,14 @@ details summary{font-weight:650;cursor:pointer;padding:8px 0}
   <button data-ecran="valeurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Admin</button>
   <button data-ecran="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
 </nav>
-<script src="config.js?v=21"></script>
-<script src="data.js?v=21"></script>
-<script src="dtc.js?v=21"></script>
-<script src="details.js?v=21"></script>
-<script src="oscillo.js?v=21"></script>
-<script src="schemas.js?v=21"></script>
-<script src="akin.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="data.js?v=22"></script>
+<script src="dtc.js?v=22"></script>
+<script src="details.js?v=22"></script>
+<script src="oscillo.js?v=22"></script>
+<script src="schemas.js?v=22"></script>
+<script src="cours.js?v=22"></script>
+<script src="akin.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

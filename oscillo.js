@@ -152,10 +152,10 @@ window.OSCILLO = {
     const a = ATLAS[cle]; if(!a) return "";
     const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     return `<div class="osc">
-      ${sansTitre?"":`<div class="osc-t">📈 ${esc(a.titre)}</div>`}
+      ${sansTitre?"":`<div class="osc-t">${esc(a.titre)}</div>`}
       <div class="petitxt">Réglage conseillé : ${esc(a.reglage)}</div>
-      <div class="osc-cas bon"><div class="osc-l">✔ Bon signal</div>${svg(a.bon.f,a.min,a.max,"#4ade80",a.unite)}<p>${esc(a.bon.texte)}</p></div>
-      ${a.mauvais.map(m=>`<div class="osc-cas mauvais"><div class="osc-l">✖ Signal défectueux</div>${svg(m.f,a.min,a.max,"#f87171",a.unite)}<p>${esc(m.texte)}</p></div>`).join("")}
+      <div class="osc-cas bon"><div class="osc-l">Bon signal</div>${svg(a.bon.f,a.min,a.max,"#4ade80",a.unite)}<p>${esc(a.bon.texte)}</p></div>
+      ${a.mauvais.map(m=>`<div class="osc-cas mauvais"><div class="osc-l">Signal défectueux</div>${svg(m.f,a.min,a.max,"#f87171",a.unite)}<p>${esc(m.texte)}</p></div>`).join("")}
       <div class="petitxt">Allure typique dessinée pour l'apprentissage, pas une capture réelle : comparer aussi au signal de référence du constructeur.</div>
     </div>`;
   },
