@@ -1,7 +1,7 @@
 // Fonctionnement hors connexion : les fichiers de l'appli sont gardés en cache.
 // Changer le numéro de version à chaque mise à jour des fichiers.
-const CACHE = "guide-diag-v27";
-const FICHIERS = ["./", "./index.html", "./config.js", "./data.js", "./dtc.js", "./details.js", "./akin.js", "./oscillo.js", "./schemas.js", "./cours.js", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "guide-diag-v28";
+const FICHIERS = ["./", "./index.html", "./config.js", "./data.js", "./dtc.js", "./details.js", "./akin.js", "./pannes.js", "./oscillo.js", "./schemas.js", "./cours.js", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))));

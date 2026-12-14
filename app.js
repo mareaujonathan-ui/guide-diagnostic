@@ -66,7 +66,7 @@ let ecranCourant="accueil";
 function aller(e){
   ecranCourant=e;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("actif",b.dataset.ecran===e));
-  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages, atlas:ecranAtlas, schemas:ecranSchemas, suivi:ecranSuivi})[e]();
+  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages, atlas:ecranAtlas, schemas:ecranSchemas, suivi:ecranSuivi, base:ecranBase})[e]();
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button[data-ecran]").forEach(b=>b.onclick=()=>{
@@ -217,7 +217,8 @@ function ecranAccueil(){
     </div>
 
     <button class="btn vert" id="lancer">Lancer le diagnostic</button>
-    <button class="btn sec" id="rejoindre">Rejoindre le diagnostic d'un collègue (code)</button>`;
+    <button class="btn sec" id="rejoindre">Rejoindre le diagnostic d'un collègue (code)</button>
+    <button class="btn sec" id="ouvBase">Base de pannes (consulter ou ajouter)</button>`;
 
   document.querySelectorAll("#bascMode button").forEach(x=>x.onclick=()=>{ cfg.mode=x.dataset.m; enregistrerCfg(); ecranAccueil(); });
   const majNom = ()=>{ cfg.prenom=$("txtPrenom").value.trim(); cfg.nomFamille=$("txtNom").value.trim(); cfg.nom=[cfg.prenom, cfg.nomFamille.toUpperCase()].filter(Boolean).join(" "); enregistrerCfg(); };
@@ -265,6 +266,7 @@ function ecranAccueil(){
     document.querySelectorAll(".symptome").forEach(y=>y.classList.toggle("choisi", y.dataset.a===b.symptome));
   });
   majVeh();
+  $("ouvBase").onclick = ()=>aller("base");
   $("rejoindre").onclick = rejoindreDiag;
   $("lancer").onclick = ()=>{
     majNom(); cfg.garage=$("txtGarage").value.trim(); enregistrerCfg();
@@ -336,6 +338,7 @@ function ecranAnalyse(){
   if(v.horsParc) demander("vehicule", v.moteur?"véhicule hors parc":"code moteur manquant", [v.marque,v.modele,v.annee].filter(Boolean).join(" ")+(v.carb?" – "+(v.carb==="D"?"diesel":"essence"):""));
   $("app").innerHTML = `${barrePartage()}
     <div class="fil">${esc(v.label)}</div>
+    ${carteConnues(v.moteur)}
     <h2>Déjà rencontré sur ce moteur</h2>
     ${dv.length ? dv.map(h=>`<div class="carte deja">
         <div class="ligne" style="justify-content:space-between"><b>${esc(h.panneTrouvee||h.conclusion)}</b><span class="tag ${/oui/i.test(h.confirme)?"ok":"att"}">${/oui/i.test(h.confirme)?"Panne confirmée":"Non confirmée"}</span></div>
@@ -910,6 +913,75 @@ function ecranSuivi(){
     <button class="btn sec" id="retSuivi">← Historique</button>`;
   document.querySelectorAll("[data-bil]").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(bilanApprenti(D[+b.dataset.bil])); toast("Bilan copié"); }catch(e){ toast("Copie impossible : sélectionne le texte"); } });
   $("retSuivi").onclick=()=>aller("historique");
+}
+
+/* ===================== Base de pannes ===================== */
+function ficheConnue(x){
+  return `<div class="carte base-fiche"><div class="ligne" style="justify-content:space-between"><b>${esc(x.titre)}</b><span class="tag att">Panne connue – à confirmer</span></div>
+    <div class="petitxt">${esc(x.moteurs)} · ${esc(x.marques)}</div>
+    <table class="man-tab" style="margin-top:8px">
+      <tr><th>Symptômes</th><td>${esc(x.symptomes)}</td></tr>${x.codes?`<tr><th>Codes</th><td>${esc(x.codes)}</td></tr>`:""}
+      <tr><th>Cause</th><td>${esc(x.cause)}</td></tr><tr><th>Contrôle</th><td>${esc(x.controle)}</td></tr><tr><th>Remise en état</th><td>${esc(x.solution)}</td></tr></table></div>`;
+}
+function carteConnues(moteur){
+  const L = window.PANNES_CONNUES ? window.PANNES_CONNUES.pourMoteur(moteur) : [];
+  if(!L.length) return "";
+  return `<h2>Pannes connues sur ce type de moteur</h2><p class="petitxt">Pistes fréquemment rapportées en atelier (non officiel) : à confirmer par un contrôle. Vérifier aussi les notes techniques et les campagnes de rappel du constructeur.</p>
+    ${L.map(x=>`<details class="carte"><summary><b>${esc(x.titre)}</b></summary>${ficheConnue(x)}</details>`).join("")}`;
+}
+function pannesConfirmees(){
+  const toutes = experience.concat(historique.filter(h=>!experience.find(e=>e.id===h.id)));
+  return toutes.filter(h=>/^oui/i.test(h.confirme||"") && (h.panneTrouvee||h.conclusion));
+}
+function ecranBase(){
+  const q = (window._baseQ||"");
+  const t = q.toLowerCase();
+  const conf = pannesConfirmees().filter(h=>!t || [h.vehicule,h.moteur,h.panneTrouvee,h.conclusion,h.codes,h.effet,h.commentaire,h.symptome].join(" ").toLowerCase().includes(t)).slice(0,60);
+  const connues = window.PANNES_CONNUES ? window.PANNES_CONNUES.rechercher(t) : [];
+  $("app").innerHTML = `<h2>Base de pannes</h2>
+    <p class="petitxt">Pannes confirmées par les utilisateurs de l'appli, puis pannes connues servant de point de départ. Chaque diagnostic confirmé et chaque ajout enrichit la base pour tout le monde.</p>
+    <input id="baseQ" value="${esc(q)}" placeholder="Rechercher : marque, moteur (ex. DV6, K9K), code défaut, symptôme…">
+    <button class="btn vert" id="ajPanne" style="margin-top:10px">Ajouter une panne que je connais</button>
+    <h3>Confirmées par les utilisateurs (${conf.length})</h3>
+    ${conf.length? conf.map(h=>`<div class="carte deja"><div class="ligne" style="justify-content:space-between"><b>${esc(h.panneTrouvee||h.conclusion)}</b><span class="tag ok">Confirmée</span></div>
+      <div class="petitxt">${esc(h.vehicule||"")} · moteur ${esc(h.moteur||"?")} · ${h.date?esc(new Date(h.date).toLocaleDateString("fr-FR")):""} · ${esc(String(h.technicien||"").replace(/\s*\(.*\)$/,""))}</div>
+      ${h.effet?`<div class="petitxt">Symptôme : ${esc(h.effet)}</div>`:""}${h.codes?`<div class="petitxt">Codes : ${esc(h.codes)}</div>`:""}
+      ${h.commentaire?`<p style="margin:6px 0 0">${esc(h.commentaire)}</p>`:""}</div>`).join("") : `<div class="vide">Aucune panne confirmée ne correspond pour l'instant.</div>`}
+    <h3>Pannes connues – point de départ (${connues.length})</h3>
+    <p class="petitxt">Non officiel : pistes à confirmer par un contrôle.</p>
+    ${connues.map(ficheConnue).join("")}`;
+  let tm; $("baseQ").oninput=e=>{ clearTimeout(tm); tm=setTimeout(()=>{ window._baseQ=e.target.value; ecranBase(); const i=$("baseQ"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); },350); };
+  $("ajPanne").onclick=ecranAjoutPanne;
+}
+function ecranAjoutPanne(){
+  $("app").innerHTML = `<h2>Ajouter une panne à la base</h2>
+    <p class="petitxt">Une panne que tu as trouvée et réparée : elle aidera ceux qui auront le même moteur.</p>
+    <div class="carte">
+      <label class="champ" for="apVeh">Marque et modèle (obligatoire)</label><input id="apVeh" placeholder="ex. Peugeot 308 II">
+      <label class="champ" for="apMot">Code moteur (obligatoire)</label><input id="apMot" placeholder="ex. DV6FC, K9K, EB2ADTS">
+      <label class="champ" for="apSym">Symptôme / effet client (obligatoire)</label><input id="apSym" placeholder="ex. démarrage difficile à froid">
+      <label class="champ" for="apCodes">Codes défauts (facultatif)</label><input id="apCodes" placeholder="ex. P0380">
+      <label class="champ" for="apCause">Panne trouvée (obligatoire)</label><input id="apCause" placeholder="ex. bougie de préchauffage n°2 coupée">
+      <label class="champ" for="apSol">Contrôle qui l'a prouvée et réparation (obligatoire)</label><textarea id="apSol" placeholder="ex. résistance infinie à l'ohmmètre ; remplacement du jeu de bougies"></textarea>
+      <label class="champ" for="apKm">Kilométrage (facultatif)</label><input id="apKm" inputmode="numeric" placeholder="ex. 145000">
+    </div>
+    <button class="btn vert" id="apEnv">Ajouter à la base</button>
+    <button class="btn sec" id="apRet">← Base de pannes</button>`;
+  $("apRet").onclick=()=>aller("base");
+  $("apEnv").onclick=async()=>{
+    const g=id=>$(id).value.trim(), veh=g("apVeh"), mot=g("apMot").toUpperCase(), sym=g("apSym"), cause=g("apCause"), sol=g("apSol");
+    if(!cfg.prenom||!cfg.nomFamille){ toast("Renseigne d'abord ton prénom et ton nom sur l'accueil"); return; }
+    if(!veh||!mot||!sym||!cause||!sol){ toast("Remplis les champs obligatoires"); return; }
+    const h={ id:"b"+Date.now().toString(36), date:new Date().toISOString(), technicien:identite(), mode:"ajout base",
+      vehicule:veh, immat:"", vin:"", moteur:mot, famille:famille(mot), carb:"", effet:sym, codes:g("apCodes").toUpperCase(), symptomeId:"", symptome:"Ajout à la base de pannes",
+      conclusion:cause, confirme:"Oui, panne confirmée", panneTrouvee:cause, commentaire:sol+(g("apKm")?" – "+g("apKm")+" km":""),
+      parcours:"AJOUT À LA BASE DE PANNES\nVéhicule : "+veh+" – moteur "+mot+"\nSymptôme : "+sym+(g("apCodes")?"\nCodes : "+g("apCodes"):"")+"\nPanne trouvée : "+cause+"\nContrôle et réparation : "+sol+(g("apKm")?"\nKilométrage : "+g("apKm")+" km":"")+"\nAjouté par : "+identite(), envoye:false };
+    historique.unshift(h); LS.set("historique",historique);
+    $("apEnv").disabled=true;
+    if(cfg.url){ try{ const r=await apiPost(Object.assign({action:"diag"},h)); if(r&&r.ok){ h.envoye=true; LS.set("historique",historique);} }catch(e){} }
+    toast(h.envoye?"Panne ajoutée à la base, merci !":"Enregistrée sur ce téléphone (envoi plus tard)");
+    window._baseQ=mot; aller("base");
+  };
 }
 
 /* ===================== Formateurs : valeurs et codes ===================== */
