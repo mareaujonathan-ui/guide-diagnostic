@@ -66,7 +66,7 @@ let ecranCourant="accueil";
 function aller(e){
   ecranCourant=e;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("actif",b.dataset.ecran===e));
-  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages})[e]();
+  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages, atlas:ecranAtlas})[e]();
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button[data-ecran]").forEach(b=>b.onclick=()=>{
@@ -564,6 +564,7 @@ function blocDetails(id, apprenti){
   const onglets = d.demonte ? `<div class="onglets"><button type="button" class="on" onclick="basculeDem(this,0)">🚗 Sur véhicule</button><button type="button" onclick="basculeDem(this,1)">🔧 Pièce démontée</button></div>` : "";
   const corps = `<div class="info i-methode"><b>Comment faire</b>${onglets}
     <div class="dem-v">${contenu(d)}</div>${d.demonte?`<div class="dem-d" style="display:none">${contenu(d.demonte)}</div>`:""}
+    ${window.OSCILLO && window.OSCILLO.PAR_ETAPE[id] ? `<details class="osc-det"><summary>📈 Voir les oscillogrammes (bon / mauvais signal)</summary>${window.OSCILLO.pourEtape(id)}</details>` : ""}
     <p class="petitxt">Méthode générale (proposition) : vérifier la méthode du constructeur.</p></div>`;
   return apprenti ? corps : `<details><summary>Méthode détaillée</summary>${corps}</details>`;
 }
@@ -782,8 +783,17 @@ function ecranValeurs(){
 }
 
 /* ===================== Réglages ===================== */
+function ecranAtlas(){
+  const O=window.OSCILLO;
+  $("app").innerHTML = `<h2>📈 Atlas des oscillogrammes</h2>
+    <p class="petitxt">Bon signal et signaux défectueux pour les capteurs et actionneurs les plus contrôlés. Touche un signal pour l'ouvrir.</p>
+    ${Object.keys(O.ATLAS).map(k=>`<details class="carte osc-det"><summary>${esc(O.ATLAS[k].titre)}</summary>${O.html(k,true)}</details>`).join("")}
+    <button class="btn sec" id="retAtlas">← Réglages</button>`;
+  $("retAtlas").onclick=()=>aller("reglages");
+}
 function ecranReglages(){
   $("app").innerHTML = `<h2>Réglages</h2>
+    <button class="btn sec" id="ouvAtlas">📈 Atlas des oscillogrammes</button>
     <div class="carte">
       <label class="champ" style="margin-top:0" for="url">Adresse de la feuille Google (application Web Apps Script)</label>
       <input id="url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec">
@@ -794,6 +804,7 @@ function ecranReglages(){
       <p class="petitxt">Codes génériques (P0…, P2…, U0…) : libellés normalisés SAE J2012 / ISO 15031-6, valables pour toutes les marques. Type de défaut (2 caractères après le code) : norme ISO 14229. Codes constructeur (P1…, B1…, U1…) : seulement ceux relevés dans la doc officielle ou saisis par l'administrateur ; sinon, lire le libellé à la valise.</p></div>
     <div class="carte"><h3 style="margin-top:0">À venir</h3>
       <p class="petitxt">Lecture en direct par prise OBD (boîtier Bluetooth ELM327 compatible BLE, Chrome sur Android) : codes et paramètres OBD normalisés uniquement.</p></div>`;
+  $("ouvAtlas").onclick=()=>aller("atlas");
   $("sav").onclick=async()=>{ cfg.url=$("url").value.trim(); enregistrerCfg(); await synchroniser(false); };
 }
 
