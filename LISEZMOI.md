@@ -2,8 +2,6 @@
 
 Application de **diagnostic assisté** : immatriculation ou VIN → effet client → codes défauts → contrôles guidés avec saisie obligatoire des mesures, comparaison aux valeurs constructeur, compte rendu, et pannes déjà rencontrées sur le même moteur. Guidage, en mode **Apprenti** (explications, valeur attendue cachée tant que la mesure n'est pas notée) ou **Atelier** (tout affiché directement).
 
-> **Avant toute modification (pour toutes les conversations Claude qui travaillent sur ce guide)** : repartir de la dernière version en ligne sur GitHub (récupérer `data.js`, `app.js`, `index.html`, `sw.js` depuis le dépôt), ne jamais republier une ancienne copie, et augmenter le numéro de cache dans `sw.js` à chaque publication. Les valeurs de véhicules (`VALEURS_DEFAUT`) doivent indiquer leur source (ServiceBox, Dialogys, Autodata, relevé formateur).
-
 ## Contenu
 | Fichier | Rôle |
 |---|---|
@@ -22,7 +20,7 @@ Application de **diagnostic assisté** : immatriculation ou VIN → effet client
 4. Sur Android (Chrome) : menu ⋮ → « Ajouter à l'écran d'accueil » / « Installer l'application ».
 
 ## 2. Partie Google
-1. Créer une feuille Google (compte CCI), puis Extensions → Apps Script, coller `Code.gs`.
+1. Créer une feuille Google (ton compte Google personnel), puis Extensions → Apps Script, coller `Code.gs`.
 2. Changer `CODE_PAR_DEFAUT` (code administrateur), enregistrer, exécuter `initialiser` et autoriser.
 3. Déployer → Nouveau déploiement → Application Web : exécuter en tant que **Moi**, accès **Tout le monde**.
 4. Copier l'adresse `…/exec` dans `config.js` sur GitHub (tous les appareils la reçoivent).

@@ -654,7 +654,7 @@ function blocDetails(id, apprenti){
   const cours = c ? `<h3 class="man-t">Rappel de cours : ${esc(c.titre)}</h3>
     <table class="man-tab man-cours"><tr><th class="man-hd" colspan="2">Ce qu'il faut savoir</th></tr>${ligne("Rôle",c.role)}${ligne("Constitution",c.constitution)}${ligne("Fonctionnement",c.fonctionnement)}</table>
     ${c.reperes&&c.reperes.length?`<div class="man-box"><div class="man-lab">À RETENIR <span>Valeurs repères (ordres de grandeur)</span></div><ul>${c.reperes.map(r=>`<li>${esc(r[0])} : <b>${esc(r[1])}</b></li>`).join("")}</ul></div>`:""}
-    ${c.tome?`<p class="man-ref">Pour aller plus loin : <b>${esc(c.tome)}</b></p>`:""}` : "";
+` : "";
   const onglets = d && d.demonte ? `<div class="onglets"><button type="button" class="on" onclick="basculeDem(this,0)">Sur véhicule</button><button type="button" onclick="basculeDem(this,1)">Pièce démontée</button></div>` : "";
   const meth = d ? `<h3 class="man-t">Méthode de contrôle</h3>${onglets}
     <div class="dem-v">${methode(d)}</div>${d.demonte?`<div class="dem-d" style="display:none">${methode(d.demonte)}</div>`:""}
