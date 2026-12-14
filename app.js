@@ -646,16 +646,17 @@ function blocDetails(id, apprenti){
   const c = apprenti && window.COURS ? window.COURS.pour(id) : null;
   if(!d && !c) return "";
   const ligne = (t,v)=> v?`<tr><th>${t}</th><td>${esc(v)}</td></tr>`:"";
-  const methode = x => `<table class="man-tab">${ligne("Appareil",x.appareil)}${ligne("Réglage",x.reglage)}${ligne("Entre quelles bornes",x.branchement)}</table>
+  const methode = x => `<table class="man-tab"><tr><th class="man-hd" colspan="2">Préparation de la mesure</th></tr>${ligne("Appareil",x.appareil)}${ligne("Réglage",x.reglage)}${ligne("Entre quelles bornes",x.branchement)}</table>
     ${x.etapes&&x.etapes.length?`<h4 class="man-h">Déroulé</h4><ol class="man-ol">${x.etapes.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
     ${x.diag?`<h4 class="man-h">Paramètre à lire au diagnostic</h4><p class="man-p">${esc(x.diag)}</p>`:""}
     ${x.oscillo?`<h4 class="man-h">À l'oscilloscope</h4><p class="man-p">${esc(x.oscillo)}</p>`:""}
-    ${x.piege?`<div class="man-vig"><b>Point de vigilance</b>${esc(x.piege)}</div>`:""}`;
-  const cours = c ? `<div class="man-band">Rappel de technologie – ${esc(c.titre)}</div>
-    <table class="man-tab man-cours">${ligne("Rôle",c.role)}${ligne("Constitution",c.constitution)}${ligne("Fonctionnement",c.fonctionnement)}</table>
-    ${c.reperes&&c.reperes.length?`<table class="man-tab man-val"><tr><th colspan="2" class="man-th2">Valeurs repères (ordre de grandeur)</th></tr>${c.reperes.map(r=>`<tr><td>${esc(r[0])}</td><td class="man-v">${esc(r[1])}</td></tr>`).join("")}</table>`:""}` : "";
+    ${x.piege?`<div class="man-box atelier"><div class="man-lab">EN ATELIER <span>Point de vigilance</span></div><p>${esc(x.piege)}</p></div>`:""}`;
+  const cours = c ? `<h3 class="man-t">Rappel de cours : ${esc(c.titre)}</h3>
+    <table class="man-tab man-cours"><tr><th class="man-hd" colspan="2">Ce qu'il faut savoir</th></tr>${ligne("Rôle",c.role)}${ligne("Constitution",c.constitution)}${ligne("Fonctionnement",c.fonctionnement)}</table>
+    ${c.reperes&&c.reperes.length?`<div class="man-box"><div class="man-lab">À RETENIR <span>Valeurs repères (ordres de grandeur)</span></div><ul>${c.reperes.map(r=>`<li>${esc(r[0])} : <b>${esc(r[1])}</b></li>`).join("")}</ul></div>`:""}
+    ${c.tome?`<p class="man-ref">Pour aller plus loin : <b>${esc(c.tome)}</b></p>`:""}` : "";
   const onglets = d && d.demonte ? `<div class="onglets"><button type="button" class="on" onclick="basculeDem(this,0)">Sur véhicule</button><button type="button" onclick="basculeDem(this,1)">Pièce démontée</button></div>` : "";
-  const meth = d ? `<div class="man-band">Méthode de contrôle</div>${onglets}
+  const meth = d ? `<h3 class="man-t">Méthode de contrôle</h3>${onglets}
     <div class="dem-v">${methode(d)}</div>${d.demonte?`<div class="dem-d" style="display:none">${methode(d.demonte)}</div>`:""}
     ${window.SCHEMAS && window.SCHEMAS.PAR_ETAPE[id] ? `<details class="osc-det"><summary>Schéma et points de mesure</summary>${window.SCHEMAS.pourEtape(id)}</details>` : ""}
     ${window.OSCILLO && window.OSCILLO.PAR_ETAPE[id] ? `<details class="osc-det"><summary>Oscillogrammes : bon et mauvais signal</summary>${window.OSCILLO.pourEtape(id)}</details>` : ""}` : "";
