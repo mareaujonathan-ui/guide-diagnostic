@@ -71,7 +71,7 @@ function aller(e){
 }
 document.querySelectorAll("nav button[data-ecran]").forEach(b=>b.onclick=()=>{
   if(diag && (ecranCourant==="etape"||ecranCourant==="enquete") && !confirm("Quitter le diagnostic en cours ?")) return;
-  if(ecranCourant==="etape"||ecranCourant==="enquete") diag=null;
+  if(ecranCourant==="etape"||ecranCourant==="enquete"){ diag=null; quitterPartage(); }
   aller(b.dataset.ecran);
 });
 
@@ -212,7 +212,8 @@ function ecranAccueil(){
       <div id="codesInfo"></div>
     </div>
 
-    <button class="btn vert" id="lancer">Lancer le diagnostic</button>`;
+    <button class="btn vert" id="lancer">Lancer le diagnostic</button>
+    <button class="btn sec" id="rejoindre">Rejoindre le diagnostic d'un collègue (code)</button>`;
 
   document.querySelectorAll("#bascMode button").forEach(x=>x.onclick=()=>{ cfg.mode=x.dataset.m; enregistrerCfg(); ecranAccueil(); });
   const majNom = ()=>{ cfg.prenom=$("txtPrenom").value.trim(); cfg.nomFamille=$("txtNom").value.trim(); cfg.nom=[cfg.prenom, cfg.nomFamille.toUpperCase()].filter(Boolean).join(" "); enregistrerCfg(); };
@@ -253,6 +254,7 @@ function ecranAccueil(){
     document.querySelectorAll(".symptome").forEach(y=>y.classList.toggle("choisi", y.dataset.a===b.symptome));
   });
   majVeh();
+  $("rejoindre").onclick = rejoindreDiag;
   $("lancer").onclick = ()=>{
     majNom(); cfg.garage=$("txtGarage").value.trim(); enregistrerCfg();
     if(!cfg.prenom){ toast("Écris ton prénom : il est obligatoire"); $("txtPrenom").focus(); return; }
@@ -321,7 +323,7 @@ function ecranAnalyse(){
   const sym = window.ARBRES.find(a=>a.id===diag.symptome);
   diag.codes.forEach(c=>{ const r=window.dtcLire(c,v.label,codesPerso[v.label]); if(!r.libelle) demander("code", c, "Libellé inconnu. "+r.famille.systeme+" – "+r.famille.nature); });
   if(v.horsParc) demander("vehicule", v.moteur?"véhicule hors parc":"code moteur manquant", [v.marque,v.modele,v.annee].filter(Boolean).join(" ")+(v.carb?" – "+(v.carb==="D"?"diesel":"essence"):""));
-  $("app").innerHTML = `
+  $("app").innerHTML = `${barrePartage()}
     <div class="fil">${esc(v.label)}</div>
     <h2>Déjà rencontré sur ce moteur</h2>
     ${dv.length ? dv.map(h=>`<div class="carte deja">
@@ -352,6 +354,87 @@ function ecranAnalyse(){
   $("modif").onclick=()=>{ diag=null; aller("accueil"); };
   if($("enq")) $("enq").onclick=lancerEnquete;
 }
+
+/* ===================== Diagnostic à plusieurs (code de partage) ===================== */
+let partage = null;   // {code, v, timer, notes:[]}
+function etatPartage(){
+  return { id:diag.id, debut:diag.debut, vehicule:diag.vehicule, effet:diag.effet, symptome:diag.symptome, codes:diag.codes,
+    origine:diag.origine||"", arbreId: diag.arbre?diag.arbre.id:null, pile:diag.pile||[], reponses:diag.reponses||[],
+    enq: diag.enq ? {P:diag.enq.P, depart:diag.enq.depart, reps:diag.enq.reps, exclues:diag.enq.exclues, forceResultat:diag.enq.forceResultat} : null,
+    ecran: ecranCourant, notes: partage?partage.notes:[] };
+}
+function appliquerPartage(s){
+  diag = { id:s.id, debut:s.debut, vehicule:s.vehicule, effet:s.effet, symptome:s.symptome, codes:s.codes||[], origine:s.origine,
+    arbre: s.arbreId ? window.ARBRES.find(a=>a.id===s.arbreId) : null, pile:s.pile||[], reponses:s.reponses||[], enq:s.enq };
+  partage.notes = s.notes||[];
+}
+async function envoyerPartage(){
+  if(!partage || !diag || !cfg.url) return;
+  partage.v = Date.now();
+  const data = Object.assign(etatPartage(), {v:partage.v, par:identite()});
+  try{ await apiPost({action:"sess", code:partage.code, data}); }catch(e){}
+}
+async function lirePartage(code){
+  const r = await fetch(cfg.url+"?action=sess&code="+encodeURIComponent(code)); const j = await r.json();
+  return j && j.data ? (typeof j.data==="string" ? JSON.parse(j.data) : j.data) : null;
+}
+function demarrerSuivi(){
+  if(partage.timer) clearInterval(partage.timer);
+  partage.timer = setInterval(async()=>{
+    if(!partage || !diag) return;
+    try{
+      const s = await lirePartage(partage.code); if(!s || !(s.v > partage.v)) return;
+      const a = document.activeElement; if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value) return;   // ne pas écraser une saisie en cours
+      partage.v = s.v; appliquerPartage(s);
+      toast((s.par||"Un collègue")+" a mis à jour le diagnostic");
+      rafraichirEcranPartage(s.ecran);
+    }catch(e){}
+  }, 4000);
+}
+function rafraichirEcranPartage(ecr){
+  const e = ["analyse","etape","enquete"].includes(ecr) ? ecr : (diag.enq ? "enquete" : (diag.arbre ? "etape" : "analyse"));
+  ecranCourant=e; ({analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete})[e]();
+}
+async function partagerDiag(){
+  if(!cfg.url){ toast("Serveur non configuré"); return; }
+  if(!partage){ partage = {code: String(Math.floor(1000+Math.random()*9000)), v:0, notes:[]}; }
+  await envoyerPartage(); demarrerSuivi(); rafraichirEcranPartage(ecranCourant);
+}
+async function rejoindreDiag(){
+  if(!cfg.url){ toast("Serveur non configuré"); return; }
+  const code = (prompt("Code du diagnostic partagé (4 chiffres) :","")||"").replace(/\D/g,"");
+  if(code.length!==4) return;
+  try{
+    partage = {code, v:0, notes:[]};
+    const s = await lirePartage(code);
+    if(!s){ partage=null; toast("Aucun diagnostic en cours avec ce code"); return; }
+    partage.v = s.v; appliquerPartage(s); demarrerSuivi();
+    toast("Tu as rejoint le diagnostic de "+(s.par||"ton collègue"));
+    rafraichirEcranPartage(s.ecran);
+  }catch(e){ partage=null; toast("Connexion impossible"); }
+}
+function quitterPartage(){ if(partage && partage.timer) clearInterval(partage.timer); partage=null; }
+function barrePartage(){
+  if(!diag) return "";
+  if(!partage) return `<div class="part-barre"><span>Besoin d'un collègue ?</span><button class="btn sec petit" id="btnPartager">Travailler à plusieurs</button></div>`;
+  const n = partage.notes||[];
+  return `<div class="part-barre on"><div><b>Diagnostic partagé – code ${esc(partage.code)}</b><div class="petitxt">Les collègues touchent « Rejoindre un diagnostic » sur l'accueil et tapent ce code. Synchronisation toutes les 4 secondes.</div></div>
+    <details class="part-notes"><summary>Notes de l'équipe (${n.length})</summary>
+      ${n.slice(-6).map(x=>`<div class="part-note"><b>${esc(x.nom)}</b> <span class="petitxt">${esc(x.h)}</span><br>${esc(x.t)}</div>`).join("")}
+      <div class="ligne"><input id="noteTxt" placeholder="ex. j'ai 11,8 V à la batterie, je passe au démarreur"><button class="btn sec petit" id="noteEnv">Envoyer</button></div>
+      <button class="btn sec petit" id="btnQuitterP">Ne plus partager sur ce téléphone</button>
+    </details></div>`;
+}
+function brancherPartage(){
+  if($("btnPartager")) $("btnPartager").onclick=partagerDiag;
+  if($("noteEnv")) $("noteEnv").onclick=async()=>{ const t=$("noteTxt").value.trim(); if(!t) return;
+    partage.notes.push({nom:cfg.prenom||identite()||"?", t, h:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})});
+    $("noteTxt").value=""; await envoyerPartage(); rafraichirEcranPartage(ecranCourant); };
+  if($("btnQuitterP")) $("btnQuitterP").onclick=()=>{ quitterPartage(); rafraichirEcranPartage(ecranCourant); };
+  if(partage) envoyerPartageDiffere();
+}
+let _envT=null, _dernierEnvoi="";
+function envoyerPartageDiffere(){ clearTimeout(_envT); _envT=setTimeout(()=>{ if(!partage||!diag) return; const s=JSON.stringify(etatPartage()); if(s!==_dernierEnvoi){ _dernierEnvoi=s; envoyerPartage(); } }, 600); }
 
 /* ===================== Mode assisté (pannes classées par probabilité) ===================== */
 function enqueteUtile(){
@@ -407,7 +490,7 @@ function ecranEnquete(){
   const c=E.classement(q.P), posees=q.reps.map(r=>r.q);
   const suiv = q.forceResultat ? null : E.suivante(q.P, ctxEnquete(), posees);
   if(!suiv || c[0][1] >= .85) return ecranEnqueteResultat();
-  $("app").innerHTML = `
+  $("app").innerHTML = `${barrePartage()}
     <div class="fil">${esc(v.label)} · Mode assisté · question ${q.reps.length+1}</div>
     <div class="carte">
       <div class="petitxt" style="margin-bottom:6px">Pannes les plus probables pour l'instant</div>
@@ -454,7 +537,7 @@ function ecranEnqueteResultat(){
   const c=E.classement(q.P).filter(x=>x[1]>0);
   if(!c.length) return ecranEnqueteFin(null);
   const [id,p]=c[0], pa=E.PANNES[id], f=finPanne(id), n=pa.fin?valeurPour(v.label, pa.fin[1]):null;
-  $("app").innerHTML = `
+  $("app").innerHTML = `${barrePartage()}
     <div class="fil">${esc(v.label)} · Mode assisté · ${q.reps.length} réponse(s)</div>
     <div class="carte">
       <div class="petitxt">Panne la plus probable${p<.6?" (encore incertaine : fais le contrôle de confirmation)":""}</div>
@@ -594,7 +677,7 @@ function ecranEtape(){
   const deja = diag.reponses.find(r=>r.etape===id)||{};
   const manque = m && !valeurPour(diag.vehicule.label, m.cle);
   if(manque) demander("valeur", m.cle, e.q+" – valeur indicative actuelle : "+m.indicatif);
-  $("app").innerHTML = `
+  $("app").innerHTML = `${barrePartage()}
     <div class="fil">${esc(diag.vehicule.label)} · ${esc(a.titre)} · étape ${diag.pile.length}</div>
     <div class="carte">
       <div class="question">${esc(e.q)}</div>
@@ -710,7 +793,7 @@ async function enregistrerDiag(h, v){
     if(cfg.url){ try{ const r=await apiPost(Object.assign({action:"diag"},h)); if(r&&r.ok){ h.envoye=true; LS.set("historique",historique);} }catch(e){} }
     toast(h.envoye?"Diagnostic enregistré et partagé":"Enregistré sur cet appareil (envoi plus tard)");
     brouillon={}; LS.set("brouillon",brouillon);
-    const cr=h.parcours; diag=null; afficherCR(cr);
+    const cr=h.parcours; diag=null; quitterPartage(); afficherCR(cr);
 }
 function afficherCR(cr){
   ecranCourant="historique";
@@ -906,6 +989,7 @@ function ecranReglages(){
 /* ===================== Démarrage ===================== */
 if(window.CONFIG_URL && !cfg.url){ cfg.url = window.CONFIG_URL; }
 enregistrerCfg();
+new MutationObserver(()=>{ if(document.getElementById("btnPartager")||document.getElementById("noteEnv")) { if(!$("app").dataset.pb){ $("app").dataset.pb="1"; setTimeout(()=>{ delete $("app").dataset.pb; brancherPartage(); },0); } } }).observe($("app"),{childList:true});
 aller("accueil");
 synchroniser(true);
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
