@@ -66,7 +66,7 @@ let ecranCourant="accueil";
 function aller(e){
   ecranCourant=e;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("actif",b.dataset.ecran===e));
-  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages, atlas:ecranAtlas, schemas:ecranSchemas})[e]();
+  ({accueil:ecranAccueil, analyse:ecranAnalyse, etape:ecranEtape, enquete:ecranEnquete, historique:ecranHistorique, valeurs:ecranValeurs, reglages:ecranReglages, atlas:ecranAtlas, schemas:ecranSchemas, suivi:ecranSuivi})[e]();
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button[data-ecran]").forEach(b=>b.onclick=()=>{
@@ -181,6 +181,8 @@ function ecranAccueil(){
       <input id="txtNom" value="${esc(cfg.nomFamille||"")}" placeholder="NOM" autocomplete="family-name">
       <label class="champ" for="txtGarage">Ton garage (facultatif)</label>
       <input id="txtGarage" value="${esc(cfg.garage||"")}" placeholder="Nom du garage, ville">
+      <label class="champ" for="selFormation">Ta formation (facultatif, pour le suivi de progression)</label>
+      <select id="selFormation">${FORMATIONS.map(f=>`<option ${cfg.formation===f?"selected":""} value="${esc(f)}">${esc(f||"—")}</option>`).join("")}</select>
     </div>
 
     <h2>1. Le véhicule</h2>
@@ -216,6 +218,7 @@ function ecranAccueil(){
   const majNom = ()=>{ cfg.prenom=$("txtPrenom").value.trim(); cfg.nomFamille=$("txtNom").value.trim(); cfg.nom=[cfg.prenom, cfg.nomFamille.toUpperCase()].filter(Boolean).join(" "); enregistrerCfg(); };
   $("txtPrenom").onchange = majNom; $("txtNom").onchange = majNom;
   $("txtGarage").onchange = e=>{ cfg.garage=e.target.value.trim(); enregistrerCfg(); };
+  $("selFormation").onchange = e=>{ cfg.formation=e.target.value; enregistrerCfg(); };
   const majVeh = ()=>{
     b.ident = $("ident").value; LS.set("brouillon",b);
     const p = trouverVehicule(b.ident);
@@ -629,7 +632,7 @@ function ecranEtape(){
     const ev = m?evaluer(id,e,val):null;
     if(ev && ev.idx!=null && ev.idx!==+b.dataset.i && !confirm("Ta mesure proposait « "+e.rep[ev.idx][0]+" ». Continuer quand même avec « "+r[0]+" » ?")) return;
     diag.reponses = diag.reponses.filter(x=>x.etape!==id);
-    diag.reponses.push({etape:id, q:e.q, reponse:r[0], valeur:val, unite:m?m.unite:"", constat:$("constat").value.trim(), analyse: ev&&ev.texte||""});
+    diag.reponses.push({etape:id, q:e.q, reponse:r[0], valeur:val, unite:m?m.unite:"", constat:$("constat").value.trim(), analyse: ev&&ev.texte||"", coherent: (ev && ev.idx!=null) ? ev.idx===+b.dataset.i : null});
     diag.pile.push(r[1]); ecranEtape(); window.scrollTo(0,0);
   });
   $("retour").onclick=()=>{ if(diag.pile.length>1){ diag.pile.pop(); ecranEtape(); } else aller("analyse"); window.scrollTo(0,0); };
@@ -688,6 +691,8 @@ function ecranFin(f, fid){
   };
 }
 async function enregistrerDiag(h, v){
+    const st = statsDiag(); h.formation = cfg.formation||""; h.stats = st;
+    h.mode = [cfg.mode, h.formation, "mesures "+st.coherentes+"/"+st.evaluees, "passées "+st.passees, st.duree+" min"].filter(Boolean).join(" | ");
     historique.unshift(h); LS.set("historique",historique);
     if(v.horsParc && !parc.find(p=>p.label===v.label)){
       const nv = {label:v.label, immat:v.immat, vin:v.vin, moteur:v.moteur, carb:v.carb, marque:v.marque, modele:v.modele, ajoute:true};
@@ -713,6 +718,7 @@ function afficherCR(cr){
 function ecranHistorique(){
   const nonEnv = historique.filter(h=>!h.envoye).length;
   $("app").innerHTML = `<h2>Historique</h2>
+    <button class="btn sec" id="ouvSuivi">📊 Suivi de progression des apprentis</button>
     ${nonEnv && cfg.url?`<button class="btn sec" id="renv">Envoyer les ${nonEnv} diagnostic(s) en attente</button>`:""}
     ${historique.length? historique.map((h,i)=>`
       <div class="carte">
@@ -723,7 +729,79 @@ function ecranHistorique(){
         <details><summary>Compte rendu</summary><pre class="cr">${esc(h.parcours)}</pre><button class="btn sec petit" data-cp="${i}">Copier</button></details>
       </div>`).join("") : `<div class="vide">Aucun diagnostic enregistré sur cet appareil.</div>`}`;
   if($("renv")) $("renv").onclick=async()=>{ await synchroniser(true); ecranHistorique(); };
+  $("ouvSuivi").onclick=()=>aller("suivi");
   document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(historique[+b.dataset.cp].parcours); toast("Copié"); }catch(e){} });
+}
+
+/* ===================== Suivi de progression (proposition) ===================== */
+const FORMATIONS = ["", "TFP MA (mécanicien automobile)", "TFP TEAVA", "Bac Pro MV – Terminale", "Bac Pro MV – 1re", "Bac Pro MV – 2nde", "CAP MV", "Garage / autre"];
+function statsDiag(){
+  const R = (diag && diag.reponses) || [], Q = (diag && diag.enq && diag.enq.reps) || [];
+  let mesures = R.filter(r=>r.valeur).length + Q.filter(r=>r.valeur).length;
+  let evaluees = R.filter(r=>r.coherent!==null && r.coherent!==undefined).length;
+  let coherentes = R.filter(r=>r.coherent===true).length;
+  // mode assisté : une mesure saisie dont la réponse choisie correspond à la valeur compte comme cohérente
+  Q.forEach(r=>{ if(!r.valeur || !r.rep) return; const q=window.ENQUETE.QUESTIONS.find(x=>x.id===r.q); const att=q?window.ENQUETE.reponseDepuisValeur(q, lireNombre(r.valeur)):null; if(att){ evaluees++; if(att===r.rep) coherentes++; } });
+  const passees = Q.filter(r=>!r.rep).length;
+  const etapes = R.length + Q.length;
+  const duree = diag && diag.debut ? Math.max(1, Math.round((Date.now()-new Date(diag.debut).getTime())/60000)) : 0;
+  return { etapes, mesures, evaluees, coherentes, passees, duree };
+}
+function lireStats(h){
+  if(h.stats) return Object.assign({formation:h.formation||""}, h.stats);
+  const m = String(h.mode||""); if(!/mesures \d+\/\d+/.test(m)) return null;
+  const p = m.split(" | "), g=(re)=>{ const x=m.match(re); return x?x.slice(1).map(Number):null; };
+  const me=g(/mesures (\d+)\/(\d+)/)||[0,0], pa=g(/passées (\d+)/)||[0], du=g(/(\d+) min/)||[0];
+  return { formation: p.length>4 ? p[1] : (p[1] && !/^mesures/.test(p[1]) ? p[1] : ""), coherentes:me[0], evaluees:me[1], passees:pa[0], duree:du[0], etapes:null, mesures:null };
+}
+function donneesSuivi(){
+  const toutes = experience.concat(historique.filter(h=>!experience.find(e=>e.id===h.id)));
+  const parNom = {};
+  toutes.forEach(h=>{
+    if(!/^apprenti/i.test(String(h.mode||""))) return;
+    const s=lireStats(h); if(!s) return;
+    const nom = String(h.technicien||"—").replace(/\s*\(.*\)$/,"");
+    const p = parNom[nom] = parNom[nom] || {nom, formation:"", diags:[], conf:0, coh:0, ev:0, pass:0, duree:0};
+    if(s.formation) p.formation=s.formation;
+    p.diags.push(h); if(/^oui/i.test(h.confirme||"")) p.conf++;
+    p.coh+=s.coherentes; p.ev+=s.evaluees; p.pass+=s.passees; p.duree+=s.duree;
+  });
+  return Object.values(parNom).sort((a,b)=>a.nom.localeCompare(b.nom));
+}
+function bilanApprenti(p){
+  const L=[], pc=(a,b)=>b?Math.round(100*a/b)+" %":"—";
+  L.push("SUIVI DE PROGRESSION – DIAGNOSTIC (proposition d'indicateurs)");
+  L.push("Apprenant : "+p.nom+(p.formation?" – "+p.formation:""));
+  L.push("Édité le "+new Date().toLocaleDateString("fr-FR"));
+  L.push("");
+  L.push("Diagnostics réalisés : "+p.diags.length);
+  L.push("Pannes confirmées : "+p.conf+" ("+pc(p.conf,p.diags.length)+")");
+  L.push("Mesures interprétées correctement : "+p.coh+" / "+p.ev+" ("+pc(p.coh,p.ev)+")");
+  L.push("Contrôles passés faute d'appareil : "+p.pass);
+  L.push("Durée moyenne d'un diagnostic : "+(p.diags.length?Math.round(p.duree/p.diags.length):0)+" min");
+  L.push(""); L.push("Détail :");
+  p.diags.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(h=>{ const s=lireStats(h)||{};
+    L.push("- "+new Date(h.date).toLocaleDateString("fr-FR")+" · "+h.vehicule+" · "+(h.panneTrouvee||h.conclusion)+" · "+(h.confirme||"")+" · mesures "+(s.coherentes||0)+"/"+(s.evaluees||0)+" · "+(s.duree||0)+" min"); });
+  L.push(""); L.push("Indicateurs proposés par l'application, à rapprocher des compétences du référentiel de la formation.");
+  return L.join("\n");
+}
+function ecranSuivi(){
+  const D = donneesSuivi(), pc=(a,b)=>b?Math.round(100*a/b)+" %":"—";
+  $("app").innerHTML = `<h2>📊 Suivi de progression</h2>
+    <p class="petitxt">Diagnostics faits en mode Apprenti, sur cet appareil et partagés. Indicateurs proposés par l'application (proposition), à rapprocher des compétences du référentiel.</p>
+    ${D.length? D.map((p,i)=>`<div class="carte">
+      <div class="ligne" style="justify-content:space-between"><b>${esc(p.nom)}</b><span class="tag">${esc(p.formation||"formation non précisée")}</span></div>
+      <div class="suivi-grille">
+        <div><b>${p.diags.length}</b><span>diagnostics</span></div>
+        <div><b>${pc(p.conf,p.diags.length)}</b><span>pannes confirmées</span></div>
+        <div><b>${pc(p.coh,p.ev)}</b><span>mesures bien interprétées</span></div>
+        <div><b>${p.diags.length?Math.round(p.duree/p.diags.length):0} min</b><span>durée moyenne</span></div>
+      </div>
+      <details><summary>Bilan détaillé</summary><pre class="cr">${esc(bilanApprenti(p))}</pre><button class="btn sec petit" data-bil="${i}">Copier le bilan</button></details>
+    </div>`).join("") : `<div class="vide">Aucun diagnostic en mode Apprenti pour l'instant. Les apprentis choisissent le mode Apprenti et leur formation sur l'écran d'accueil.</div>`}
+    <button class="btn sec" id="retSuivi">← Historique</button>`;
+  document.querySelectorAll("[data-bil]").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(bilanApprenti(D[+b.dataset.bil])); toast("Bilan copié"); }catch(e){ toast("Copie impossible : sélectionne le texte"); } });
+  $("retSuivi").onclick=()=>aller("historique");
 }
 
 /* ===================== Formateurs : valeurs et codes ===================== */
