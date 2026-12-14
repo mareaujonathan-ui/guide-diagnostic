@@ -141,7 +141,7 @@ window.DETAILS = {
    "Regarder aussi l'état de l'antidémarrage et la demande de démarrage."
   ],
   "diag": "Contacteur de pédale d'embrayage, position P/N, demande de démarrage, autorisation de démarrage, état antidémarrage.",
-  "piege": "Ne pas effacer les codes avant de les avoir notés : ils servent au compte rendu."
+  "piege": "Lire les défauts de TOUS les calculateurs avec une valise constructeur ou multimarque professionnelle : un lecteur OBD générique (type ELM327) ne voit en général que le moteur et l'antipollution, ni les codes propres au constructeur, ni les tests actionneurs. Ne pas effacer les codes avant de les avoir notés : ils servent au compte rendu."
  },
  "d10": {
   "appareil": "Multimètre ou boîte à pannes",
@@ -184,7 +184,7 @@ window.DETAILS = {
    "Si le calculateur ne répond pas alors que les autres répondent : il n'est probablement pas alimenté."
   ],
   "diag": "Liste des calculateurs présents / absents (test global).",
-  "piege": "Vérifier d'abord que la valise communique avec les autres calculateurs : si aucun ne répond, le problème vient de la prise diag ou du réseau."
+  "piege": "Lire les défauts de TOUS les calculateurs avec une valise constructeur ou multimarque professionnelle : un lecteur OBD générique (type ELM327) ne voit en général que le moteur et l'antipollution, ni les codes propres au constructeur, ni les tests actionneurs. Vérifier d'abord que la valise communique avec les autres calculateurs : si aucun ne répond, le problème vient de la prise diag ou du réseau."
  },
  "n3": {
   "appareil": "Valise de diagnostic (ou oscilloscope sur le capteur)",
@@ -416,7 +416,8 @@ window.DETAILS = {
    "Lancer le « test actionneur » de l'équipement.",
    "Observer si l'équipement fonctionne."
   ],
-  "diag": "Test actionneur de l'équipement ; paramètre d'état de l'interrupteur (actionner l'interrupteur et regarder si l'état change)."
+  "diag": "Test actionneur de l'équipement ; paramètre d'état de l'interrupteur (actionner l'interrupteur et regarder si l'état change).",
+  "piege": "Lire les défauts de TOUS les calculateurs avec une valise constructeur ou multimarque professionnelle : un lecteur OBD générique (type ELM327) ne voit en général que le moteur et l'antipollution, ni les codes propres au constructeur, ni les tests actionneurs."
  },
  "k2": {
   "appareil": "Multimètre",
@@ -483,7 +484,7 @@ window.DETAILS = {
    "Noter chaque code ET son état : présent (permanent) ou mémorisé (fugitif).",
    "Relever les « données d'environnement » (régime, température… au moment du défaut) si la valise les affiche."
   ],
-  "piege": "Ne pas effacer avant d'avoir noté : on perd le contexte du défaut."
+  "piege": "Lire les défauts de TOUS les calculateurs avec une valise constructeur ou multimarque professionnelle : un lecteur OBD générique (type ELM327) ne voit en général que le moteur et l'antipollution, ni les codes propres au constructeur, ni les tests actionneurs. Ne pas effacer avant d'avoir noté : on perd le contexte du défaut."
  },
  "m2": {
   "appareil": "Aucun (lecture du code)",
@@ -545,7 +546,8 @@ window.DETAILS = {
    "Brancher la valise, contact mis.",
    "Lancer le test global (tous les calculateurs).",
    "Noter les calculateurs « absents » ou « ne répondent pas »."
-  ]
+  ],
+  "piege": "Lire les défauts de TOUS les calculateurs avec une valise constructeur ou multimarque professionnelle : un lecteur OBD générique (type ELM327) ne voit en général que le moteur et l'antipollution, ni les codes propres au constructeur, ni les tests actionneurs."
  },
  "x2": {
   "appareil": "Multimètre",

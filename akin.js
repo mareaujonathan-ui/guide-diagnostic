@@ -158,6 +158,37 @@ const INDICES_LIBELLES = [
   [/bobine|allumage/i, {allumage:4}], [/injecteur/i, {inj_ess:3, inj_d:3}], [/arbre à cames|calage/i, {meca:3}]
 ];
 
+/* ---------- Description libre du mécanicien : mots-clés (règles fixes, pas d'IA) ---------- */
+const INDICES_TEXTE = [
+  [/\bclac|cliquet|claque/i, {demarreur:2, bat:1.5, cosse:1.5, cable:1.5}],
+  [/lent|mou|peine|faibl/i, {bat:2, lent:2, cosse:1.3}],
+  [/rien ne se passe|aucun bruit|ne fait rien|pas de bruit/i, {commande:2, antidem_dem:1.5, condition:1.5, cosse:1.5}],
+  [/fum[ée]e blanche/i, {prech:3, inj_d:1.5}],
+  [/[àa] froid|le matin|gel/i, {prech:2.5, bp:1.5}],
+  [/panne s[eè]che|plus d.?(essence|gazole|carburant)|r[ée]serve|jauge/i, {vide:4}],
+  [/plein|mauvais carburant|essence dans.*diesel|gazole dans/i, {vide:3, bp:2}],
+  [/cl[ée]|badge|antid[ée]marr|transpondeur|cadenas/i, {antidem_dem:3, antidem_inj:3}],
+  [/filtre|bulle|amor[çc]/i, {bp:3}],
+  [/courroie|distribution|calage|cass/i, {meca:3}],
+  [/compte.?tours|r[ée]gime.{0,10}0/i, {regime:3}],
+  [/pompe/i, {pompe_ess:2, bp:1.5}],
+  [/bougie|bobine|allumage|[ée]tincelle/i, {allumage:2.5, prech:1.5}],
+  [/batterie|voyants? faible/i, {bat:2.5, cosse:1.5}],
+  [/apr[eè]s (un |une )?(choc|accident)/i, {pompe_ess:2, alim_calc:1.5}]
+];
+function symptomeDepuisTexte(t){
+  t = String(t||"").toLowerCase(); if(t.length<6) return null;
+  const tourne = /tourne|lance|entra[iî]n/.test(t), ntourne = /ne tourne pas|tourne pas|rien ne se passe|clac|cliquet|d[ée]marreur ne/.test(t);
+  if(/ne d[ée]marre|d[ée]marre pas|ne part pas|part pas|d[ée]marrage/.test(t)) return ntourne ? "demarreur" : (tourne ? "non_demarrage" : null);
+  if(/ne tourne pas|d[ée]marreur/.test(t)) return "demarreur";
+  if(/clim|ne refroidit|air chaud|pas de froid/.test(t)) return "clim";
+  if(/batterie (se )?d[ée]charg|voyant (de )?(batterie|charge)|alternateur/.test(t)) return "charge";
+  if(/calculateur|communique|multiplex|plusieurs voyants|r[ée]seau can/.test(t)) return "multiplexage";
+  if(/voyant moteur|voyant orange|perte de puissance|mode d[ée]grad|[àa]-?coups|ralenti|cale/.test(t)) return "voyant_moteur";
+  if(/ne fonctionne pas|ne marche pas|l[eè]ve.?vitre|feu|phare|essuie|ventilat|klaxon|clignot/.test(t)) return "consommateur";
+  return null;
+}
+
 /* ---------- Moteur de calcul ---------- */
 function proba(q, pid, rep){
   const r = q.pour[pid] !== undefined ? q.pour[pid] : q.neutre;
@@ -167,7 +198,7 @@ function proba(q, pid, rep){
 function normaliser(P){ const s=Object.values(P).reduce((a,b)=>a+b,0)||1; for(const k in P) P[k]/=s; return P; }
 
 window.ENQUETE = {
-  PANNES, QUESTIONS,
+  PANNES, QUESTIONS, symptomeDepuisTexte,
 
   /* Probabilités de départ : fréquence × véhicule × symptôme × codes × expérience */
   depart(ctx){
@@ -179,6 +210,7 @@ window.ENQUETE = {
       if(ctx.symptome==="non_demarrage") w *= p.g==="t" ? 1 : (id==="bat"?.4:.05);
       (ctx.codes||[]).forEach(c=>{ INDICES_CODES.forEach(([re,b])=>{ if(re.test(c) && b[id]) w *= b[id]; }); });
       (ctx.libelles||[]).forEach(l=>{ INDICES_LIBELLES.forEach(([re,b])=>{ if(re.test(l) && b[id]) w *= b[id]; }); });
+      if(ctx.texte) INDICES_TEXTE.forEach(([re,b])=>{ if(re.test(ctx.texte) && b[id]) w *= b[id]; });
       const e = (ctx.experience||{})[id]; if(e) w *= 1 + 2*e.moteur + .5*e.famille;   // apprentissage
       P[id] = w;
     }

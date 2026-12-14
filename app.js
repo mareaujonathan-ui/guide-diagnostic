@@ -181,6 +181,9 @@ function ecranAccueil(){
       <input id="txtNom" value="${esc(cfg.nomFamille||"")}" placeholder="NOM" autocomplete="family-name">
       <label class="champ" for="txtGarage">Ton garage (facultatif)</label>
       <input id="txtGarage" value="${esc(cfg.garage||"")}" placeholder="Nom du garage, ville">
+      <label class="champ" for="txtOutil">Ta valise de diagnostic (pour le compte rendu)</label>
+      <input id="txtOutil" list="listeOutils" value="${esc(cfg.outil||"")}" placeholder="ex. DiagBox, Clip, Bosch KTS, Texa…">
+      <datalist id="listeOutils"><option value="Valise constructeur (DiagBox, Clip, ODIS…)"><option value="Valise multimarque professionnelle (Bosch, Texa, Autel, Launch…)"><option value="Aucune valise disponible"></datalist>
       <label class="champ" for="selFormation">Ta formation (facultatif, pour le suivi de progression)</label>
       <select id="selFormation">${FORMATIONS.map(f=>`<option ${cfg.formation===f?"selected":""} value="${esc(f)}">${esc(f||"—")}</option>`).join("")}</select>
     </div>
@@ -196,8 +199,9 @@ function ecranAccueil(){
 
     <h2>2. L'effet client</h2>
     <div class="carte">
-      <label class="champ" style="margin-top:0" for="effet">Ce que dit le client / ce que tu constates</label>
+      <label class="champ" style="margin-top:0" for="effet">Décris la panne avec tes mots (ce que dit le client, ce que tu constates)</label>
       <textarea id="effet" placeholder="ex. le moteur tourne mais ne démarre pas, depuis ce matin, voyant moteur allumé">${esc(b.effet||"")}</textarea>
+      <div id="symSugg"></div>
       <label class="champ">Symptôme le plus proche</label>
       <div class="grille" id="grilleSym">
         ${window.ARBRES.map(a=>`<button class="symptome ${b.symptome===a.id?"choisi":""}" data-a="${a.id}">
@@ -220,6 +224,7 @@ function ecranAccueil(){
   $("txtPrenom").onchange = majNom; $("txtNom").onchange = majNom;
   $("txtGarage").onchange = e=>{ cfg.garage=e.target.value.trim(); enregistrerCfg(); };
   $("selFormation").onchange = e=>{ cfg.formation=e.target.value; enregistrerCfg(); };
+  $("txtOutil").onchange = e=>{ cfg.outil=e.target.value.trim(); enregistrerCfg(); };
   const majVeh = ()=>{
     b.ident = $("ident").value; LS.set("brouillon",b);
     const p = trouverVehicule(b.ident);
@@ -248,7 +253,13 @@ function ecranAccueil(){
         <div class="petitxt">${esc(r.libelle?r.source:r.famille.nature)}</div></div>`;}).join("");
   };
   $("ident").oninput = majVeh;
-  $("manuel").onclick = ()=>{ b.manuel = true; LS.set("brouillon",b); majVeh(); }; $("codes").oninput = majCodes; $("effet").oninput = e=>{ b.effet=e.target.value; LS.set("brouillon",b); };
+  $("manuel").onclick = ()=>{ b.manuel = true; LS.set("brouillon",b); majVeh(); }; $("codes").oninput = majCodes; $("effet").oninput = e=>{ b.effet=e.target.value; LS.set("brouillon",b); suggSym(); };
+  const suggSym = ()=>{
+    const s = window.ENQUETE && window.ENQUETE.symptomeDepuisTexte(b.effet), a = s && window.ARBRES.find(x=>x.id===s);
+    $("symSugg").innerHTML = a && b.symptome!==s ? `<div class="sugg">D'après ta description : <b>${esc(a.titre)}</b> <button type="button" class="btn sec petit" id="okSugg">Choisir</button></div>` : "";
+    if($("okSugg")) $("okSugg").onclick=()=>{ b.symptome=s; LS.set("brouillon",b); document.querySelectorAll(".symptome").forEach(y=>y.classList.toggle("choisi", y.dataset.a===s)); suggSym(); };
+  };
+  suggSym();
   document.querySelectorAll(".symptome").forEach(x=>x.onclick=()=>{
     b.symptome = b.symptome===x.dataset.a ? "" : x.dataset.a; LS.set("brouillon",b);
     document.querySelectorAll(".symptome").forEach(y=>y.classList.toggle("choisi", y.dataset.a===b.symptome));
@@ -460,7 +471,7 @@ function experienceEnquete(v){
 }
 function ctxEnquete(){
   const v=diag.vehicule;
-  return { carb:v.carb||"", symptome:diag.symptome, codes:diag.codes.map(c=>c.slice(0,5)), apprenti:cfg.mode!=="atelier",
+  return { carb:v.carb||"", symptome:diag.symptome, texte:diag.effet||"", codes:diag.codes.map(c=>c.slice(0,5)), apprenti:cfg.mode!=="atelier",
     libelles: diag.codes.map(c=>window.dtcLire(c,v.label,codesPerso[v.label]).libelle||"").filter(Boolean),
     experience: experienceEnquete(v) };
 }
@@ -564,6 +575,7 @@ function compteRenduEnquete(titre, conf, trouvee, com){
   L.push("DIAGNOSTIC (mode assisté) – "+new Date().toLocaleString("fr-FR"));
   L.push("Technicien : "+(identite()||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
   L.push("Véhicule : "+v.label+(v.vin?" – VIN "+v.vin:"")+" – moteur "+(v.moteur||"inconnu"));
+  if(cfg.outil) L.push("Outil de diagnostic : "+cfg.outil);
   if(diag.effet) L.push("Effet client : "+diag.effet);
   if(diag.codes.length) L.push("Codes défauts : "+diag.codes.map(c=>{const r=window.dtcLire(c,v.label,codesPerso[v.label]);return c+(r.libelle?" ("+r.libelle+")":"");}).join(" ; "));
   L.push(""); L.push("Questions et contrôles :");
@@ -740,6 +752,7 @@ function compteRendu(f, conf, trouvee, com){
   L.push("DIAGNOSTIC – "+new Date().toLocaleString("fr-FR"));
   L.push("Technicien : "+(identite()||"—")+" (mode "+(cfg.mode==="atelier"?"Atelier":"Apprenti")+")");
   L.push("Véhicule : "+v.label+(v.vin?" – VIN "+v.vin:"")+" – moteur "+(v.moteur||"inconnu"));
+  if(cfg.outil) L.push("Outil de diagnostic : "+cfg.outil);
   if(diag.effet) L.push("Effet client : "+diag.effet);
   if(diag.codes.length) L.push("Codes défauts : "+diag.codes.map(c=>{const r=window.dtcLire(c,v.label,codesPerso[v.label]);return c+(r.libelle?" ("+r.libelle+")":"");}).join(" ; "));
   L.push("Point de départ : "+(diag.origine||"")+" – guide « "+diag.arbre.titre+" »");
