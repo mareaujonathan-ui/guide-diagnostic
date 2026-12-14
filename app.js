@@ -651,10 +651,14 @@ function blocDetails(id, apprenti){
     ${x.diag?`<h4 class="man-h">Paramètre à lire au diagnostic</h4><p class="man-p">${esc(x.diag)}</p>`:""}
     ${x.oscillo?`<h4 class="man-h">À l'oscilloscope</h4><p class="man-p">${esc(x.oscillo)}</p>`:""}
     ${x.piege?`<div class="man-box atelier"><div class="man-lab">EN ATELIER <span>Point de vigilance</span></div><p>${esc(x.piege)}</p></div>`:""}`;
+  const T = apprenti && window.COURS ? window.COURS.tomes(id) : null;
   const cours = c ? `<h3 class="man-t">Rappel de cours : ${esc(c.titre)}</h3>
-    <table class="man-tab man-cours"><tr><th class="man-hd" colspan="2">Ce qu'il faut savoir</th></tr>${ligne("Rôle",c.role)}${ligne("Constitution",c.constitution)}${ligne("Fonctionnement",c.fonctionnement)}</table>
-    ${c.reperes&&c.reperes.length?`<div class="man-box"><div class="man-lab">À RETENIR <span>Valeurs repères (ordres de grandeur)</span></div><ul>${c.reperes.map(r=>`<li>${esc(r[0])} : <b>${esc(r[1])}</b></li>`).join("")}</ul></div>`:""}
-` : "";
+    ${T&&T.definition?`<div class="man-box"><div class="man-lab">DÉFINITION</div><p>${esc(T.definition)}</p></div>`
+      :`<table class="man-tab man-cours"><tr><th class="man-hd" colspan="2">Ce qu'il faut savoir</th></tr>${ligne("Rôle",c.role)}${ligne("Constitution",c.constitution)}${ligne("Fonctionnement",c.fonctionnement)}</table>`}
+    ${T&&T.retenir&&T.retenir.length?`<div class="man-box"><div class="man-lab">À RETENIR</div><ul>${T.retenir.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`
+      : (c.reperes&&c.reperes.length?`<div class="man-box"><div class="man-lab">À RETENIR <span>Valeurs repères (ordres de grandeur)</span></div><ul>${c.reperes.map(r=>`<li>${esc(r[0])} : <b>${esc(r[1])}</b></li>`).join("")}</ul></div>`:"")}
+    ${T&&T.atelier&&T.atelier.points.length?`<div class="man-box atelier"><div class="man-lab">EN ATELIER <span>${esc(T.atelier.titre)}</span></div><ul>${T.atelier.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    ${T?`<p class="man-ref">Extrait du cours : <b>${esc(T.tome)}</b></p>`:""}` : "";
   const onglets = d && d.demonte ? `<div class="onglets"><button type="button" class="on" onclick="basculeDem(this,0)">Sur véhicule</button><button type="button" onclick="basculeDem(this,1)">Pièce démontée</button></div>` : "";
   const meth = d ? `<h3 class="man-t">Méthode de contrôle</h3>${onglets}
     <div class="dem-v">${methode(d)}</div>${d.demonte?`<div class="dem-d" style="display:none">${methode(d.demonte)}</div>`:""}
