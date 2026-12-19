@@ -1743,267 +1743,80 @@ window.PARC = [
 ];
 
 
-/* Valeurs constructeur par TYPE MOTEUR (s'appliquent à tous les véhicules de ce moteur) */
-window.VALEURS_MOTEUR = {
- "B47D20A": {
- "pression_rail_lanc": {
-  "valeur": "Common rail Bosch (gestion moteur Bosch DDE 8.02), pompe haute pression Bosch CP4.2 : pression maxi 2 000 bar. Pression de sortie de la pompe d'alimentation : 5,0 bar. Pas de valeur mini au lancement donnée par Autodata : comparer avec la consigne affichée au diag.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_g_hp": {
-  "valeur": "Pompe haute pression Bosch CP4.2 (common rail), pression maxi 2 000 bar ; gestion moteur Bosch DDE 8.02 ; injecteurs Bosch ; ordre d'injection 1-3-4-2.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_g_bp": {
-  "valeur": "Pression de sortie de la pompe d'alimentation (basse pression) : 5,0 bar.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "res_bougie_prech": {
-  "valeur": "Bougies de préchauffage Bosch GLP173 (équipement d'origine Bosch). Autodata ne donne pas de valeur de résistance : se référer à la documentation BMW ou au fabricant de la bougie.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_g_prech": {
-  "valeur": "Bougies de préchauffage Bosch GLP173 (équipement d'origine Bosch).",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_g_injection": {
-  "valeur": "Pression de compression : 16,0 bar minimum. Ordre d'injection 1-3-4-2. Régime de ralenti : 805 ± 125 tr/min (boîte auto : 790 ± 110 tr/min). Jeu aux soupapes : rattrapage hydraulique.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_m_meca": {
-  "valeur": "Régime de ralenti : 805 ± 125 tr/min (boîte auto : 790 ± 110 tr/min) ; régime maxi à vide : 3 700 à 4 100 tr/min. Conditions : huile 60 °C, eau 80 °C. Opacité des fumées : limite UE 1,50 m-1, valeur d'homologation 0,09 m-1. Compression : 16,0 bar mini. Bouchon de radiateur : 1,40 bar.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_m_air": {
-  "valeur": "Mesure du débit d'air : débitmètre à fil chaud + capteur de pression absolue du collecteur d'admission (gestion moteur Bosch DDE 8.02).",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "clim_statique": {
-  "valeur": "Charge de réfrigérant : 550 g ; huile de compresseur SP-A2. Détendeur (soupape de détente), compresseur à cylindrée variable avec électrovanne et embrayage magnétique, 2 raccords de service. Type de gaz non précisé par Autodata : vérifier l'étiquette sous le capot.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_a_manque": {
-  "valeur": "Charge de réfrigérant : 550 g ; huile de compresseur SP-A2. Type de gaz : voir l'étiquette sous le capot.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_a_commande": {
-  "valeur": "Compresseur à cylindrée variable avec électrovanne de régulation ET embrayage magnétique : contrôler les deux commandes.",
-  "source": "Autodata – Spécifications techniques : BMW Série 5 (G30/G31) 520d, moteur B47 D20A (2017-2018)",
-  "maj": "2026-12-07"
- },
- "bat_repos": {
-  "valeur": "Particularité BMW : un capteur d'état de batterie peut se trouver sur la borne de masse. Pour une aide au démarrage, utiliser les bornes éloignées du compartiment moteur (+ à l'arrière droit, − à l'avant droit), ne jamais brancher directement sur la borne − de la batterie. Une batterie auxiliaire peut se trouver dans la boîte de répartition d'air ou dans le coffre, côté gauche.",
-  "source": "Autodata – Débranchement et rebranchement de la batterie : BMW Série 5 (G30/G31) 520d (2017-2018)",
-  "maj": "2026-12-07"
- },
- "f_bat_dech": {
-  "valeur": "Aide au démarrage par les bornes éloignées du compartiment moteur (+ arrière droit, − avant droit), jamais sur la borne − de la batterie (capteur d'état de batterie). Après rebranchement : réinitialiser les lève-vitres (vitre ouverte, commutateur maintenu 15 à 20 s) et le toit ouvrant.",
-  "source": "Autodata – Débranchement et rebranchement de la batterie : BMW Série 5 (G30/G31) 520d (2017-2018)",
-  "maj": "2026-12-07"
- }
-},};
-(function(){
-  const S = "ServiceBox – Valeurs de contrôle et de réglage : moteur DV6A - DV6AU - DV6B - DV6BU - DV6TED4 (B1BB017XP0)";
-  const v = {
-    f_g_bp: { valeur:"Dépression du circuit basse pression (manomètre 1604-A ou 4073-T.A), au ralenti ou sous démarreur moins de 15 s : normale entre 100 et 300 mbar (7,5 à 22,5 cmHg) ; moins de 100 mbar = prise d'air ; plus de 300 mbar = restriction (filtre à carburant colmaté…).", source:S, maj:"2026-12-06" },
-    f_g_injection: { valeur:"Compression (cylindres 1 à 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,2 ± 0,1 bar à 2 500 tr/min ; 0,7 ± 0,1 bar à 4 000 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti. Pression d'huile moteur chaud (110 °C) : mini 1,3 bar à 1 000 tr/min, 3,5 bar à 4 000 tr/min.", source:S, maj:"2026-12-06" },
-    f_g_hp: { valeur:"Codes défauts constructeur (calculateur Bosch EDC16C34) : P0087 / P1113 pression rail trop basse ; P0088 / P1166 trop haute ; P0093 régulateur de débit ; P0001 / P0003 / P0004 signal du régulateur de débit ; P0192 / P0193 capteur de pression rail ; P1586 / P1587 alimentation du capteur de pression rail.", source:"ServiceBox – D6AY012LP0", maj:"2026-12-06" },
-    f_g_prech: { valeur:"Codes défauts constructeur (calculateur Bosch EDC16C34) : P1349 / P1350 commande du relais de préchauffage ; P1351 relais alimenté mais bougies non alimentées ; P1352 relais non alimenté mais bougies alimentées.", source:"ServiceBox – D6AY012LP0", maj:"2026-12-06" }
-  };
-  window.VALEURS_MOTEUR["DV6TED4"] = v; window.VALEURS_MOTEUR["DV6ATED4"] = v;
-})();
+/* Valeurs par TYPE MOTEUR : aucune donnée constructeur recopiée.
+   Les valeurs exactes se lisent dans la documentation constructeur (ServiceBox, Dialogys, Autodata…)
+   ou sont saisies par le formateur / le garage dans l'appli (écran Admin). */
+window.VALEURS_MOTEUR = {};
 
-window.VALEURS_DEFAUT = {
-  "EY-894-DP – Renault Mégane IV 1.3 TCe 140 – H5H 450": {
-    bat_repos: {
-      min: 12.55,
-      valeur: "Supérieure à 12,55 V (paramètre PR120 « tension batterie 12 V à vide » au diag)",
-      source: "Dialogys – MD batterie 12V, contrôle fonctionnel global (E000_010_001_O)", maj: "2026-12-06" },
-    tension_charge: {
-      min: 13.5,
-      max: 14.5,
-      valeur: "13,5 à 14,5 V, après avoir forcé la consigne alternateur à 14 V au diag (commande SC090, contrôle PR1317)",
-      source: "Dialogys – MD alternateur, contrôle fonctionnel global (E000_010_002_O)", maj: "2026-12-06" },
-    pression_ess: {
-      noEval: true,
-      valeur: "4,5 bar constante, moteur tournant (manomètre Mot.1311-01 + raccords Mot.1987 sur l'arrivée de la rampe)",
-      source: "Dialogys – MR « Pression de carburant : contrôle » (RPR-000122264)", maj: "2026-12-06" },
-    res_injecteur_ess: {
-      valeur: "1,23 à 1,5 Ω entre les fils 3L (+ injecteur) et 3CR (commande −) – injecteur basse impédance",
-      source: "Dialogys – MD injecteurs, méthode de diagnostic (G000_010_032_O)", maj: "2026-12-06" },
-    f_n_capteur_regime: {
-      valeur: "Capteur PMH (organe 149) à effet Hall alimenté en 5 V : fil 3BGA = + 5 V, fil 3BG = signal, fil 3BL = signal −. Cible du volant moteur : 58 dents (contrôler qu'aucune n'est cassée et que la cible n'a pas de jeu).",
-      source: "Dialogys – MD capteur de point mort haut (G000_010_062_O)", maj: "2026-12-06" }
-  },
-  "6228 ZW 49 – Renault Modus 1.4 16V – K4J 770": {
-    f_a_fuite: {
-      valeur: "Charge en fluide : 510 ± 35 g. Compresseur Sanden SD6V12, huile Sanden SP 10 : 135 ± 10 cm³. Après éclatement d'un tuyau ou fuite rapide : ajouter 100 cm³ d'huile.",
-      source: "Dialogys – MR « ensemble refroidissement de l'habitacle : pièces et ingrédients » (RDE-000261544)", maj: "2026-12-06" },
-    f_a_manque: {
-      valeur: "Charge en fluide : 510 ± 35 g (peser la quantité récupérée à la station). Huile Sanden SP 10 : 135 ± 10 cm³.",
-      source: "Dialogys – MR « ensemble refroidissement de l'habitacle : pièces et ingrédients » (RDE-000261544)", maj: "2026-12-06" },
-    f_a_habitacle: {
-      valeur: "Test d'efficacité Renault (thermomètre 2 sondes, véhicule à l'ombre, ≥ 15 °C, clim au plus froid, pulseur au maxi, 10 min moteur tournant) : température à la grille d'auvent moins la plus chaude des 2 aérateurs ≥ 5 °C, et écart entre aérateurs gauche et droit ≤ 2 °C. Si une condition n'est pas remplie : le conditionnement d'air ne fonctionne pas correctement.",
-      source: "Dialogys – MR « ensemble refroidissement de l'habitacle : contrôle » (RPR-001887612)", maj: "2026-12-06" }
-  },
-  "sans immat. – Peugeot 508 SW (R8) 1.6 PureTech 225 – EP6FADTX (5GG)": {
-    "bat_repos": {
-      min: 12.4,
-          "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
-          "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules PEUGEOT (E3B70104P0)",
-          "maj": "2026-12-06"
-      },
-    pression_ess: {
-      min: 4.5,
-      max: 5.5,
-      valeur: "Pression carburant (basse pression) : 5 ± 0,5 bar – moteur EP injection directe (PureTech)",
-      source: "ServiceBox – Valeurs de contrôle et de réglage : moteur EP injection directe (B1BB017QP0)", maj: "2026-12-06" },
-    tension_charge: {
-      noEval: true,
-      valeur: "Alternateur piloté « Volt Control » : la tension varie normalement. Tension stabilisée 12,85 ± 0,25 V ; tension de charge (lestage, décélération) 14,55 ± 0,65 V ; délestage 12,3 V. Pour contrôler la charge : allumer les feux de croisement, la tension mini pilotée passe alors à 14,1 V. Une tension de 12,8 V en roulage stabilisé n'est PAS une panne.",
-      source: "ServiceBox – Fonctionnement : gestion de l'alternateur piloté « Volt Control » (D4EA09R5P0)", maj: "2026-12-06" },
-    chute_bplus: {
-      max: 0.3,
-      valeur: "Moins de 300 mV (0,3 V) entre la borne vissée de l'alternateur et la cosse + batterie, moteur tournant, feux de détresse et dégivrage de lunette arrière activés. Ne pas contrôler un câble de puissance à l'ohmmètre.",
-      source: "ServiceBox – Généralités : décharge de la batterie de servitude (D6AA017PP0)", maj: "2026-12-06" },
-    courant_fuite: {
-      max: 25,
-      valeur: "Seuil de défaut : 20 mA (batterie L2, 60 Ah) ou 25 mA (L2 EF 70 Ah / L2 EFR 60 Ah). Ampèremètre en série (calibre 10 A DC) branché avec une batterie annexe pour ne pas couper l'alimentation ; contact coupé, clé ou badge à plus de 4 m ; attendre 5 min (35 min si le courant reste élevé). Penser d'abord aux fusibles du frein de parking électrique et de l'ESP.",
-      source: "ServiceBox – Généralités : décharge de la batterie de servitude (D6AA017PP0)", maj: "2026-12-06" },
-    f_e_meca: {
-      valeur: "Compression (moteur Euro 6) : mesurer dans l'ordre les cylindres 1, 2, 3, 4 ; l'écart entre 2 cylindres ne doit pas dépasser 3 bar. Pression d'huile moteur chaud (80 °C) : ralenti 1,7 ± 0,3 bar ; 2 000 tr/min 2 ± 0,3 bar ; 4 000 tr/min 3,5 ± 0,3 bar.",
-      source: "ServiceBox – Valeurs de contrôle et de réglage : moteur EP injection directe (B1BB017QP0)", maj: "2026-12-06" }
-  },
-  "FJ-254-ZL – Peugeot 208 1.2 PureTech – EB2ADT (HNP)": {
-    "bat_repos": {
-      min: 12.4,
-          "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
-          "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules PEUGEOT (E3B70104P0)",
-          "maj": "2026-12-06"
-      },
-      "pression_ess": {
-      min: 4.8,
-      max: 5.2,
-          "valeur": "Pression du circuit carburant : 5 ± 0,2 bar",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur EB injection directe (B1BB01CNP0)",
-          "maj": "2026-12-06"
-      },
-      "tension_charge": {
-      min: 13,
-          "valeur": "Contrôle préliminaire constructeur : moteur tournant avec un consommateur électrique activé, la tension doit être supérieure à 13 V (alternateur piloté). Codes liés : P0562 16 tension trop basse, P0563 17 tension trop élevée, P13BE 01 régulation de tension, P065A 07 alternateur piloté.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_e_meca": {
-          "valeur": "Compression (3 cylindres, dans l'ordre 1, 2, 3) : nominale 12 ± 0,3 bar, minimale 9 ± 0,3 bar ; écart entre 2 cylindres 3 bar maximum. Taux de fuite maxi : 10 % (< 30 000 km), 12 % (30 000 à 100 000 km), 16 % (> 100 000 km).",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur EB injection directe (B1BB01CNP0)",
-          "maj": "2026-12-06"
-      },
-      "f_relais_dem": {
-          "valeur": "Codes défauts constructeur : P0615 11 / 12 / 13 / 71 = commande du relais du démarreur (court-circuit masse / court-circuit au + / circuit ouvert / actionneur bloqué). Le relais est piloté par le calculateur moteur via le boîtier de servitude moteur.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_condition": {
-          "valeur": "Codes défauts constructeur : P1A8D 11 / 13 et P1A8E 12 = ligne d'autorisation de (re)démarrage entre calculateur moteur et boîtier de servitude moteur ; B1805 62 = défaut du démarreur (BSI). Vérifier aussi le télécodage « type de démarrage » et « type de boîte de vitesses » (BSI et calculateur moteur).",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_antidem": {
-          "valeur": "Au diag : l'état « antidémarrage codé (ADC) » et « réveil commandé à distance (RCD) » du calculateur moteur doit être « Déverrouillé ». Codes : B1808 87 (déverrouillage antidémarrage), P0513 62 (antidémarrage codé), B173D / B173E (identification / authentification de la clé), B1836 (antenne transpondeur).",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_n_antidem": {
-          "valeur": "Au diag : l'état « antidémarrage codé (ADC) » du calculateur moteur doit être « Déverrouillé ». Codes : B1808 87, P0513 62, B173D 86, B173E 86 / 87.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_n_alim_calc": {
-          "valeur": "Contrôle préliminaire constructeur : communication entre l'outil de diagnostic et le calculateur moteur. Codes liés : P0215 01 commande du relais principal, P0685 13 / P0686 11 / P0687 12 commande du relais de puissance, B1623 11 / 12 relais + après contact (BSI).",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_n_capteur_regime": {
-          "valeur": "Codes défauts constructeur du capteur de position vilebrequin : P0335 31 / P0336 31 / P0339 31 signal absent ; P0315 62, P0336 64, P0339 29 signal incohérent.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_e_pompe": {
-          "valeur": "Codes défauts constructeur de la pompe basse pression carburant : P064A 01 défaut électrique ; P062A 38 / 71 / 94 ; P2635 94.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_e_pression": {
-          "valeur": "Pression du circuit carburant : 5 ± 0,2 bar. Code haute pression : P0087 21 pression trop basse ; P0191 28 capteur haute pression ; P2291 26 montée en pression lente au démarrage.",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur EB injection directe (B1BB01CNP0) / ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_e_allumage": {
-          "valeur": "Codes défauts constructeur : P0351 / P0352 / P0353 14 = commande bobine cylindre 1 / 2 / 3 (court-circuit masse ou circuit ouvert) ; P2301 / P2304 / P2307 12 = bobine en court-circuit au +.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_e_injecteurs": {
-          "valeur": "Codes défauts constructeur : P0201 / P0202 / P0203 14 (court-circuit masse ou circuit ouvert), P1259 / P1260 / P1261 13 (circuit ouvert), P0262 / P0265 / P0268 12 (court-circuit au +) – cylindres 1 / 2 / 3.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      },
-      "f_m_alim_capteur": {
-          "valeur": "Le calculateur a 3 alimentations 5 V capteurs : codes P0658 01 (n° 1), P2670 01 (n° 2), P2685 01 (n° 3). Un capteur en court-circuit fait tomber toute son alimentation 5 V.",
-          "source": "ServiceBox – Aide au diagnostic : problème de démarrage EB2ADT (Continental VD56) (D6AY05NRP0)",
-          "maj": "2026-12-06"
-      }
-  },
-  "BD-910-XW – Peugeot 207 1.4 HDi – DV4C (8HR)": {
-      "bat_repos": {
-      min: 12.4,
-          "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
-          "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules PEUGEOT (E3B70104P0)",
-          "maj": "2026-12-06"
-      },
-      "f_g_bp": {
-          "valeur": "Dépression du circuit basse pression (manomètre 1604-A ou 4073-T.A), au ralenti ou sous démarreur moins de 15 s : normale entre 100 et 300 mbar (7,5 à 22,5 cmHg) ; moins de 100 mbar = prise d'air ; plus de 300 mbar = restriction (filtre à carburant colmaté…).",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
-          "maj": "2026-12-06"
-      },
-      "f_g_injection": {
-          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,6 ± 0,05 bar à 1 500 tr/min ; 0,9 ± 0,05 bar entre 2 500 et 3 500 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti.",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
-          "maj": "2026-12-06"
-      }
-  },
-  "DD-938-KS – Citroën C3 (II) 1.4 HDi – DV4C (8HR)": {
-      "bat_repos": {
-      min: 12.4,
-          "valeur": "Véhicule au repos (aucune sollicitation depuis 1 h, ou : projecteurs allumés 2 min, éteints, ouvrants fermés sans verrouiller, attendre 10 min). Batterie normale ou EF : plus de 12,4 V = bonne ; 12 à 12,4 V = à recharger ; moins de 12 V = à remplacer. Batterie AGM : plus de 12,6 V = bonne ; 12 à 12,6 V = à recharger. Après recharge : plus de 12,8 V. Le constructeur préconise un testeur de batterie (le voltmètre ne mesure que l'état de charge).",
-          "source": "ServiceBox – Préparation véhicule neuf : contrôle de la batterie de servitude – véhicules CITROËN (E3B70103P0)",
-          "maj": "2026-12-06"
-      },
-      "f_g_bp": {
-          "valeur": "Dépression du circuit basse pression (manomètre 1604-A ou 4073-T.A), au ralenti ou sous démarreur moins de 15 s : normale entre 100 et 300 mbar (7,5 à 22,5 cmHg) ; moins de 100 mbar = prise d'air ; plus de 300 mbar = restriction (filtre à carburant colmaté…).",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
-          "maj": "2026-12-06"
-      },
-      "f_g_injection": {
-          "valeur": "Compression (cylindres 1, 2, 3, 4 dans l'ordre) : écart entre 2 cylindres 5 bar maximum. Pression de suralimentation : 0,6 ± 0,05 bar à 1 500 tr/min ; 0,9 ± 0,05 bar entre 2 500 et 3 500 tr/min. Pompe à vide : 0,9 ± 0,1 bar au ralenti.",
-          "source": "ServiceBox – Valeurs de contrôle et de réglage : moteur DV4TD - DV4TED (B1BB017WP0)",
-          "maj": "2026-12-06"
-      },
-      "f_a_habitacle": {
-          "valeur": "Contrôle d'efficacité constructeur : véhicule à l'abri, moteur chaud au ralenti, clim tout froid en mode dégivrage pare-brise, pulseur maxi, air extérieur, aérateurs fermés. Après 3 min, relever la température en sortie de dégivrage, la haute et la basse pression, plus la température et l'hygrométrie de l'atelier, puis comparer à l'abaque constructeur (ou au menu Entretien de DiagBox).",
-          "source": "ServiceBox – Entretien : efficacité circuit de climatisation (C5HD010QP0)",
-          "maj": "2026-12-06"
-      }
-  }
-};
+/* =====================================================================
+   VALEURS INDICATIVES PAR VÉHICULE
+   Fourchettes GÉNÉRALES (connaissances techniques courantes), jamais des
+   valeurs recopiées de la documentation constructeur. La valeur exacte
+   est à lire dans la documentation indiquée ; une valeur saisie dans
+   l'appli (écran Admin) remplace la fourchette.
+   ===================================================================== */
+(function(){
+  const SRC = "Fourchette générale (indicative) – valeur exacte dans la documentation constructeur";
+  const doc = d => " Valeur exacte : " + d + ".";
+  const PSA = "ServiceBox, rubrique « Valeurs de contrôle et de réglage » du moteur";
+  const REN = "Dialogys, méthode de diagnostic (MD) ou de réparation (MR) de l'organe";
+  const bat = { min: 12.4,
+    valeur: "Batterie au repos (aucune sollicitation depuis au moins 1 h) : environ 12,4 à 12,7 V = bonne ; 12,0 à 12,4 V = à recharger puis recontrôler ; moins de 12,0 V = à contrôler (test de capacité) ou à remplacer. Batteries AGM / EFB : seuils un peu plus hauts." + doc("procédure de contrôle batterie du constructeur"),
+    source: SRC };
+  const chargePilote = { noEval: true,
+    valeur: "Alternateur piloté : la tension varie normalement selon les besoins (environ 12,5 à 15 V). Pour contrôler la charge, forcer la consigne à l'outil de diagnostic ou allumer des consommateurs, puis vérifier qu'elle dépasse environ 13,5 V." + doc("méthode de contrôle de la charge du constructeur"),
+    source: SRC };
+  const pressDI = { noEval: true,
+    valeur: "Basse pression d'une injection directe essence : en général 4 à 6 bar, stable moteur tournant." + doc(PSA + " / " + REN),
+    source: SRC };
+  const meca = { valeur: "Compression : comparer les cylindres entre eux, écart maximal en général 3 à 5 bar selon le moteur. Pression d'huile moteur chaud : environ 1 bar mini au ralenti, 2 à 4 bar à régime élevé." + doc(PSA), source: SRC };
+  const clim = { valeur: "Charge en fluide et quantité d'huile : étiquette sous le capot ou documentation (petite voiture : souvent 400 à 650 g de fluide). Récupérer et peser le fluide à la station avant de recharger ; après une fuite rapide, compléter l'huile selon la méthode du constructeur." + doc("étiquette du véhicule ou " + REN + " / " + PSA), source: SRC };
+  const climTest = { valeur: "Test d'efficacité : véhicule à l'ombre, moteur tournant, clim au plus froid, pulseur au maxi, 5 à 10 min. L'air aux aérateurs descend en général entre 4 et 10 °C selon la température extérieure, avec peu d'écart entre gauche et droite. Relever aussi la haute et la basse pression." + doc("méthode d'efficacité du constructeur"), source: SRC };
+  const bpGazole = { valeur: "Dépression du circuit basse pression gazole (manomètre à dépression entre filtre et pompe), au ralenti : en général 100 à 300 mbar. Trop faible = prise d'air ; trop forte = restriction (filtre colmaté, tuyau pincé)." + doc(PSA), source: SRC };
+  const injDiesel = { valeur: "Compression : écart maximal entre cylindres en général 5 bar. Pression de suralimentation : environ 0,5 à 1 bar selon le régime. Dépression de la pompe à vide : environ 0,8 à 0,9 bar au ralenti." + doc(PSA), source: SRC };
+  const codesDiag = t => ({ valeur: t + " Lire les codes défaut et les paramètres à l'outil de diagnostic ; libellés exacts et méthode : aide au diagnostic du constructeur.", source: SRC });
+
+  window.VALEURS_DEFAUT = {
+    "EY-894-DP – Renault Mégane IV 1.3 TCe 140 – H5H 450": {
+      bat_repos: bat,
+      tension_charge: chargePilote,
+      pression_ess: pressDI,
+      res_injecteur_ess: { valeur: "Injecteur d'injection directe essence : basse impédance, en général 1 à 3 Ω entre ses 2 broches (connecteur débranché)." + doc("repères des fils sur le schéma et valeur dans " + REN), source: SRC },
+      f_n_capteur_regime: { valeur: "Capteur de régime à effet Hall : 3 fils (alimentation 5 V, masse, signal). Contrôler l'alimentation, la masse et le signal à l'oscilloscope, puis la cible du volant moteur (dents cassées, jeu)." + doc("repères des fils sur le schéma constructeur"), source: SRC }
+    },
+    "6228 ZW 49 – Renault Modus 1.4 16V – K4J 770": {
+      f_a_fuite: clim, f_a_manque: clim, f_a_habitacle: climTest
+    },
+    "sans immat. – Peugeot 508 SW (R8) 1.6 PureTech 225 – EP6FADTX (5GG)": {
+      bat_repos: bat,
+      pression_ess: pressDI,
+      tension_charge: chargePilote,
+      chute_bplus: { max: 0.3, valeur: "Chute de tension entre la borne de l'alternateur et le + batterie, moteur tournant avec de gros consommateurs allumés : en général moins de 0,3 V. Ne pas contrôler un câble de puissance à l'ohmmètre." + doc("méthode du constructeur"), source: SRC },
+      courant_fuite: { max: 50, valeur: "Courant de fuite après mise en veille du véhicule (attendre plusieurs minutes, ouvrants fermés) : en général moins de 20 à 50 mA. Brancher l'ampèremètre sans couper l'alimentation (batterie annexe) pour ne pas réveiller les calculateurs." + doc("seuil et méthode du constructeur"), source: SRC },
+      f_e_meca: meca
+    },
+    "FJ-254-ZL – Peugeot 208 1.2 PureTech – EB2ADT (HNP)": {
+      bat_repos: bat,
+      pression_ess: pressDI,
+      tension_charge: { min: 13, valeur: "Alternateur piloté : moteur tournant avec un consommateur allumé, la tension dépasse en général 13 V." + doc("méthode de contrôle de la charge du constructeur"), source: SRC },
+      f_e_meca: meca,
+      f_relais_dem: codesDiag("Sur les moteurs récents, le relais du démarreur est souvent piloté par le calculateur moteur (via le boîtier de servitude) : contrôler sa commande et son alimentation."),
+      f_condition: codesDiag("Vérifier l'autorisation de démarrage échangée entre le calculateur moteur et le boîtier de servitude, ainsi que le télécodage (type de démarrage, type de boîte)."),
+      f_antidem: codesDiag("Au diag, l'antidémarrage du calculateur moteur doit être « déverrouillé » ; contrôler aussi la reconnaissance de la clé et l'antenne."),
+      f_n_antidem: codesDiag("Au diag, l'antidémarrage du calculateur moteur doit être « déverrouillé »."),
+      f_n_alim_calc: codesDiag("Contrôler d'abord la communication de l'outil avec le calculateur moteur, puis ses alimentations (relais principal, relais de puissance) et ses masses."),
+      f_n_capteur_regime: codesDiag("Codes génériques du capteur de régime : P0335 à P0339 (signal absent ou incohérent)."),
+      f_e_pompe: codesDiag("Contrôler l'alimentation et la commande de la pompe basse pression."),
+      f_e_pression: codesDiag("Basse pression en général 4 à 6 bar ; codes génériques de pression rail : P0087 (trop basse), P0088 (trop haute), P0190 à P0193 (capteur)."),
+      f_e_allumage: codesDiag("Codes génériques de commande des bobines : P0351 à P0353 (cylindres 1 à 3)."),
+      f_e_injecteurs: codesDiag("Codes génériques de commande des injecteurs : P0201 à P0203 (cylindres 1 à 3)."),
+      f_m_alim_capteur: codesDiag("Le calculateur a souvent plusieurs alimentations 5 V capteurs : un capteur en court-circuit peut faire tomber toute son alimentation 5 V (codes génériques P0641, P0651, P0697…).")
+    },
+    "BD-910-XW – Peugeot 207 1.4 HDi – DV4C (8HR)": {
+      bat_repos: bat, f_g_bp: bpGazole, f_g_injection: injDiesel
+    },
+    "DD-938-KS – Citroën C3 (II) 1.4 HDi – DV4C (8HR)": {
+      bat_repos: bat, f_g_bp: bpGazole, f_g_injection: injDiesel, f_a_habitacle: climTest
+    }
+  };
+})();
