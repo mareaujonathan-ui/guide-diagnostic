@@ -121,7 +121,14 @@ const P = [
    symptomes:"Voyant de pression d'huile ou de température, perte de liquide",
    cause:"Courroie baignant dans l'huile qui se dégrade, ou fuite d'une durite de refroidissement.",
    controle:"Contrôle de la courroie selon la méthode constructeur, test de pression du circuit de refroidissement.",
-   solution:"Selon contrôle et note technique du constructeur." }
+   solution:"Selon contrôle et note technique du constructeur." },
+ { fam:/^276DT|^306DT|^368DT|^448P|^428P/i, moteurs:"Discovery 3 / Range Rover Sport L320 (2.7 TDV6 276DT, 3.0 TDV6, 3.6 TDV8, V8 essence)", marques:"Land Rover (Discovery 3 L319, Range Rover Sport L320)",
+   titre:"Défaut capteur d'angle volant qui revient malgré un capteur neuf",
+   symptomes:"Messages « HDC indisponible », « programmes spéciaux désactivés », suspension pneumatique qui s'abaisse ou inactive, voyant ABS/DSC ; défaut qui revient après géométrie et calibrage, souvent en roulant (vers 50 km/h)",
+   codes:"C1B00 (capteur d'angle volant, calculateur ABS/DSC), C0051 (position volant), U0416 (données invalides du calculateur ABS/DSC) – codes à vérifier sur le véhicule",
+   cause:"1) La bague plastique d'entraînement du capteur, emmanchée à force sur l'arbre de colonne juste au-dessus du cardan, prend du jeu et patine : même un capteur neuf lit alors un angle faux. 2) Orientation du capteur non définie dans la configuration du véhicule (CCF) : le calibrage échoue ou ne tient pas. 3) Calibrage fait volant droit mais roues pas droites. 4) Information incohérente pour le DSC (capteur de lacet, vitesse) ou tension batterie / alternateur instable.",
+   controle:"Lire l'angle volant en données en direct, roues droites puis en roulant tout droit (≈ 0 ± 5°). Déposer la garniture basse de colonne et tourner le volant en regardant la bague au-dessus du cardan : elle doit suivre l'arbre sans glisser ; pousser les ergots à la main, ils ne doivent pas tourner. Vérifier dans le CCF (outil SDD, IIDTool…) l'orientation du capteur (« Sensor Mount Normal »). Contrôler batterie, charge et ondulation de l'alternateur, puis le capteur de lacet.",
+   solution:"Dégraisser l'arbre et la bague, recaler la bague roues droites, la coller (cyanoacrylate souple ou colle néoprène), régler l'orientation du capteur dans le CCF si elle n'est pas définie, puis refaire le calibrage roues droites (braquer butée à butée si l'outil le demande) et effacer les défauts. Sources : forums disco3.co.uk et fullfatrr.com, documentation atelier LR3 – à confirmer par un contrôle." }
 ];
 window.PANNES_CONNUES = {
   P,
