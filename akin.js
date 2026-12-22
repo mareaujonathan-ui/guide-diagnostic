@@ -1,5 +1,6 @@
 /* =====================================================================
-   MODE ASSISTÉ – « Le moteur ne démarre pas »
+   MODE ASSISTÉ – moteur de calcul commun + scénario « Le moteur ne démarre pas »
+   (le scénario « broute / manque de puissance » est dans akin_puissance.js)
    L'appli garde toutes les pannes possibles avec une probabilité,
    pose à chaque fois la question qui en élimine le plus (en préférant
    les contrôles simples), et apprend des pannes confirmées.
@@ -184,7 +185,7 @@ function symptomeDepuisTexte(t){
   if(/clim|ne refroidit|air chaud|pas de froid/.test(t)) return "clim";
   if(/batterie (se )?d[ée]charg|voyant (de )?(batterie|charge)|alternateur/.test(t)) return "charge";
   if(/calculateur|communique|multiplex|plusieurs voyants|r[ée]seau can/.test(t)) return "multiplexage";
-  if(/voyant moteur|voyant orange|perte de puissance|mode d[ée]grad|[àa]-?coups|ralenti|cale/.test(t)) return "voyant_moteur";
+  if(/brout|punch|tire pas|n.avance pas|manque de puissance|rat[ée]s|voyant moteur|voyant orange|perte de puissance|mode d[ée]grad|[àa]-?coups|ralenti|cale/.test(t)) return "voyant_moteur";
   if(/ne fonctionne pas|ne marche pas|l[eè]ve.?vitre|feu|phare|essuie|ventilat|klaxon|clignot/.test(t)) return "consommateur";
   return null;
 }
@@ -197,26 +198,26 @@ function proba(q, pid, rep){
 }
 function normaliser(P){ const s=Object.values(P).reduce((a,b)=>a+b,0)||1; for(const k in P) P[k]/=s; return P; }
 
-window.ENQUETE = {
-  PANNES, QUESTIONS, symptomeDepuisTexte,
-
-  /* Probabilités de départ : fréquence × véhicule × symptôme × codes × expérience */
+function creerMoteur(D){
+  const {PANNES, QUESTIONS} = D;
+  const groupeDe = id => PANNES[id].g || "";
+  return {
+  PANNES, QUESTIONS, id:D.id, nom:D.nom,
+  /* Probabilités de départ : fréquence × véhicule × symptôme × codes × description × expérience */
   depart(ctx){
     const P = {};
     for(const [id,p] of Object.entries(PANNES)){
       if(ctx.carb && p.carb && p.carb!==ctx.carb){ continue; }
       let w = p.p;
-      if(ctx.symptome==="demarreur") w *= p.g==="nt" ? 1 : (id==="lent"?.5:.05);
-      if(ctx.symptome==="non_demarrage") w *= p.g==="t" ? 1 : (id==="bat"?.4:.05);
-      (ctx.codes||[]).forEach(c=>{ INDICES_CODES.forEach(([re,b])=>{ if(re.test(c) && b[id]) w *= b[id]; }); });
-      (ctx.libelles||[]).forEach(l=>{ INDICES_LIBELLES.forEach(([re,b])=>{ if(re.test(l) && b[id]) w *= b[id]; }); });
-      if(ctx.texte) INDICES_TEXTE.forEach(([re,b])=>{ if(re.test(ctx.texte) && b[id]) w *= b[id]; });
+      if(D.poidsSymptome) w *= D.poidsSymptome(ctx, id, p);
+      (ctx.codes||[]).forEach(c=>{ (D.INDICES_CODES||[]).forEach(([re,b])=>{ if(re.test(c) && b[id]) w *= b[id]; }); });
+      (ctx.libelles||[]).forEach(l=>{ (D.INDICES_LIBELLES||[]).forEach(([re,b])=>{ if(re.test(l) && b[id]) w *= b[id]; }); });
+      if(ctx.texte) (D.INDICES_TEXTE||[]).forEach(([re,b])=>{ if(re.test(ctx.texte) && b[id]) w *= b[id]; });
       const e = (ctx.experience||{})[id]; if(e) w *= 1 + 2*e.moteur + .5*e.famille;   // apprentissage
       P[id] = w;
     }
     return normaliser(P);
   },
-
   /* Mise à jour après une réponse (null = je ne sais pas) */
   maj(P, qid, rep){
     if(!rep) return P;
@@ -224,34 +225,43 @@ window.ENQUETE = {
     for(const id in P) N[id] = P[id] * proba(q, id, rep);
     return normaliser(N);
   },
-
   /* Question qui apporte le plus d'information, divisée par sa difficulté */
   suivante(P, ctx, dejaPosees){
-    const H = D => -Object.values(D).reduce((s,p)=>s+(p>0?p*Math.log2(p):0),0);
+    const H = X => -Object.values(X).reduce((s,p)=>s+(p>0?p*Math.log2(p):0),0);
+    const p1 = QUESTIONS.find(q=>q.premier && !dejaPosees.includes(q.id)); if(p1) return p1;
     const h0 = H(P); let best=null, bestScore=0;
-    const groupe = Object.entries(P).reduce((g,[id,p])=>{ g[PANNES[id].g]=(g[PANNES[id].g]||0)+p; return g; },{});
+    const groupe = Object.entries(P).reduce((g,[id,p])=>{ g[groupeDe(id)]=(g[groupeDe(id)]||0)+p; return g; },{});
     for(const q of QUESTIONS){
       if(dejaPosees.includes(q.id)) continue;
       if(q.carb && ctx.carb && q.carb!==ctx.carb) continue;
       if(q.seulement && (groupe[q.seulement]||0) < .15) continue;
+      if(q.si && q.si.reduce((s,id)=>s+(P[id]||0),0) < .15) continue;
       let gain = h0;
       for(const [r] of q.reps){
         let pr = 0; const N = {};
         for(const id in P){ const x = P[id]*proba(q,id,r); N[id]=x; pr+=x; }
         if(pr>0){ normaliser(N); gain -= pr*H(N); }
       }
-      const score = gain / Math.pow(q.cout, ctx.apprenti?0.6:0.9);
+      const ex = D.expCout || [0.9, 0.6];
+      const score = gain / Math.pow(q.cout, ctx.apprenti?ex[1]:ex[0]);
       if(gain > .03 && score > bestScore){ bestScore = score; best = q; }
     }
     return best;
   },
-
   classement(P){ return Object.entries(P).sort((a,b)=>b[1]-a[1]); },
-
   reponseDepuisValeur(q, v){
     if(!q.seuils || !isFinite(v)) return null;
     for(const [s,r] of q.seuils) if(v < s) return r;
     return q.seuils[q.seuils.length-1][1];
   }
-};
+  };
+}
+window.creerMoteurEnquete = creerMoteur;
+window.ENQUETE = Object.assign(creerMoteur({ id:"demarrage", nom:"le moteur ne démarre pas", PANNES, QUESTIONS, INDICES_CODES, INDICES_LIBELLES, INDICES_TEXTE,
+  poidsSymptome(ctx, id, p){
+    if(ctx.symptome==="demarreur") return p.g==="nt" ? 1 : (id==="lent"?.5:.05);
+    if(ctx.symptome==="non_demarrage") return p.g==="t" ? 1 : (id==="bat"?.4:.05);
+    return 1;
+  } }), { symptomeDepuisTexte });
+window.ENQUETES = { demarrage: window.ENQUETE };
 })();
